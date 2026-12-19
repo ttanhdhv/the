@@ -21,6 +21,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- html2canvas (1.4.1) for crisp PNG card export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Identity Services (tự kích hoạt khi cấu hình OAuth Client ID) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <script>
         tailwind.config = {
@@ -493,6 +495,145 @@
 
     <!-- ==================== THÔNG BÁO TOAST HỢP NHẤT ==================== -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-[180] flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- ==================== MÀN HÌNH ĐĂNG NHẬP PHÂN QUYỀN MAIL GOOGLE ==================== -->
+    <div id="auth-gate-overlay" class="no-print fixed inset-0 z-[175] hidden items-center justify-center home-launcher-bg p-4 overflow-y-auto">
+        <div class="w-full max-w-[430px] bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_60px_rgba(18,82,158,0.18)] border border-slate-200/90 p-6 sm:p-8 text-center space-y-5">
+            <!-- Logo -->
+            <div class="w-[88px] h-[88px] mx-auto rounded-full bg-white p-1 shadow-[0_8px_24px_rgba(18,82,158,0.2)] ring-4 ring-blue-50 flex items-center justify-center overflow-hidden">
+                <img class="vinhuni-logo-img w-full h-full object-contain rounded-full" alt="Logo Trường Đại học Vinh">
+            </div>
+
+            <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">ĐĂNG NHẬP HỆ THỐNG</h2>
+            </div>
+
+            <!-- Nút Sign in with Google thật (tự hiện khi Admin đã gắn OAuth Client ID) -->
+            <div id="google-gsi-section" class="hidden space-y-2.5">
+                <div id="google-gsi-btn-wrap" class="flex justify-center"></div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <span class="flex-1 h-px bg-slate-200"></span>
+                    <span>hoặc xác thực bằng Mail Google</span>
+                    <span class="flex-1 h-px bg-slate-200"></span>
+                </div>
+            </div>
+
+            <!-- Form đăng nhập bằng Mail Google theo danh sách phân quyền -->
+            <form onsubmit="event.preventDefault(); handleEmailAuthLogin();" class="space-y-3 text-left">
+                <div>
+                    <label class="ui-label">Địa chỉ Mail Google đã được cấp quyền</label>
+                    <div class="relative">
+                        <i class="fa-brands fa-google text-blue-600 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="auth-email-input" required autocomplete="email" placeholder="ten.ban@gmail.com hoặc @vinhuni.edu.vn" class="ui-input pl-9 py-2.5 text-sm font-medium bg-white">
+                    </div>
+                </div>
+                <div id="auth-error-msg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-800 to-[#1466a8] hover:from-brand-900 hover:to-brand-800 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-google"></i>
+                    <span>Đăng nhập bằng Mail Google</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL QUẢN LÝ PHÂN QUYỀN MAIL GOOGLE (ADMIN) ==================== -->
+    <div id="auth-manage-modal" class="no-print fixed inset-0 z-[170] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-brand-900 to-[#1466a8] text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold">Quản lý Đăng nhập &amp; Phân quyền Mail Google</h3>
+                        <p class="text-[11px] text-blue-100">Thêm Gmail được phép truy cập và phân vai trò (Quản trị / Cán bộ / Chỉ xem)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAuthManageModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-5">
+                <!-- Công tắc Bật/Tắt yêu cầu đăng nhập -->
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-800">Bật chế độ yêu cầu đăng nhập khi mở hệ thống</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Khi bật, người dùng phải đăng nhập bằng Gmail nằm trong danh sách dưới đây mới vào được hệ thống.</div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="auth-require-login-toggle" onchange="toggleRequireLogin(this.checked)" class="w-4 h-4 rounded text-blue-600">
+                        <span id="auth-require-login-lbl" class="text-xs font-extrabold text-blue-700">Đang bật</span>
+                    </label>
+                </div>
+
+                <!-- Form thêm Mail Google mới -->
+                <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-200/80 space-y-3">
+                    <div class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus text-blue-600"></i> Cấp quyền cho tài khoản Mail Google mới
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-5">
+                            <label class="ui-label">Địa chỉ Mail Google</label>
+                            <input type="email" id="new-auth-email" placeholder="nguyen.van.a@gmail.com" class="ui-input text-xs bg-white">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="ui-label">Tên hiển thị</label>
+                            <input type="text" id="new-auth-name" placeholder="VD: Nguyễn Văn A" class="ui-input text-xs bg-white">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="ui-label">Vai trò phân quyền</label>
+                            <div class="flex gap-1.5">
+                                <select id="new-auth-role" class="ui-input text-xs bg-white flex-1">
+                                    <option value="admin">Quản trị viên (Toàn quyền)</option>
+                                    <option value="staff" selected>Cán bộ (Nhập MSSV &amp; In thẻ)</option>
+                                    <option value="viewer">Chỉ xem &amp; In thẻ</option>
+                                </select>
+                                <button type="button" onclick="addAuthorizedEmail()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shrink-0">Thêm</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng danh sách Mail đã cấp quyền -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-slate-800">Danh sách Mail Google được phép truy cập</span>
+                        <span id="auth-user-count" class="text-[11px] font-bold text-slate-500">0 tài khoản</span>
+                    </div>
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-600">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-bold">Mail Google</th>
+                                    <th class="py-2.5 px-3 font-bold">Tên hiển thị</th>
+                                    <th class="py-2.5 px-3 font-bold">Vai trò</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auth-users-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tùy chọn gắn Google OAuth Client ID thật (cho bản đưa lên web HTTPS) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-brands fa-google text-blue-600"></i> Tùy chọn nâng cao: Google OAuth Client ID (khi triển khai web HTTPS)
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="auth-google-client-id" placeholder="xxxx.apps.googleusercontent.com (để trống nếu dùng xác thực nội bộ)" class="ui-input text-xs font-mono bg-white flex-1">
+                        <button type="button" onclick="saveGoogleClientId()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">Lưu Client ID</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Mẹo: Bấm <b>Lưu Web + Dữ liệu</b> sau khi phân quyền để mang danh sách Mail này sang máy khác.</span>
+                <button type="button" onclick="closeAuthManageModal()" class="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Đóng</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== VÙNG IN THẺ SINH VIÊN (A4 DỌC) ==================== -->
     <div id="print-area"></div>
@@ -1066,6 +1207,24 @@
     <!-- MÀN HÌNH CHÍNH (UNIFIED HOME LAUNCHER - TRƯỜNG ĐẠI HỌC VINH)    -->
     <!-- ============================================================== -->
     <div id="home-launcher" class="no-print home-launcher-bg min-h-screen w-full relative flex flex-col items-center justify-center px-4 sm:px-6 py-16">
+        <!-- Thông tin tài khoản Google đang đăng nhập (góc trên bên trái) -->
+        <div id="home-auth-bar" class="absolute top-4 left-4 sm:top-6 sm:left-7 flex flex-wrap items-center gap-2">
+            <div class="home-gs-pill px-3 py-1.5 flex items-center gap-2">
+                <div id="home-user-avatar" class="w-6 h-6 rounded-full bg-brand-700 text-white text-[11px] font-extrabold flex items-center justify-center overflow-hidden shrink-0">A</div>
+                <div class="text-left leading-tight">
+                    <div id="home-user-email" class="text-[11.5px] font-bold text-slate-800 max-w-[170px] truncate">Chưa đăng nhập</div>
+                    <div id="home-user-role" class="text-[10px] font-bold text-blue-600">Khách</div>
+                </div>
+            </div>
+            <button type="button" id="btn-home-auth-manage" onclick="openAuthManageModal()" class="hidden home-gs-pill px-3 py-2 items-center gap-1.5 text-indigo-700 bg-indigo-50/95 border-indigo-200 text-[12px] font-bold" title="Quản lý phân quyền Mail Google">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Phân quyền Mail</span>
+            </button>
+            <button type="button" id="btn-home-logout" onclick="logoutAuthUser()" class="hidden home-gs-pill px-2.5 py-2 items-center gap-1 text-rose-600 hover:bg-rose-50 text-[12px] font-bold" title="Đăng xuất tài khoản">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+
         <!-- Cụm nút nhanh góc trên bên phải -->
         <div class="absolute top-4 right-4 sm:top-6 sm:right-7 flex flex-wrap items-center justify-end gap-2">
             <button type="button" onclick="downloadStandaloneAppWithData()" class="home-gs-pill px-3.5 py-2 flex items-center gap-2 text-amber-800 bg-amber-50/95 border-amber-200" title="Đóng gói toàn bộ CSDL Hồ sơ & Danh sách In Thẻ vào 1 file HTML duy nhất">
@@ -1090,9 +1249,6 @@
             <h1 class="text-[21px] sm:text-[29px] font-extrabold text-[#111827] tracking-tight leading-snug mb-1">
                 HỆ THỐNG QUẢN LÝ HỒ SƠ &amp; IN THẺ SINH VIÊN
             </h1>
-            <p class="text-[13.5px] sm:text-[15px] font-medium text-slate-500 mb-5">
-                Trường Đại học Vinh &bull; Phòng Công tác người học
-            </p>
 
             <!-- Thanh chỉ số nhanh gọn -->
             <div class="flex flex-wrap items-center justify-center gap-2 mb-7">
@@ -1202,6 +1358,14 @@
                         <button type="button" onclick="downloadStandaloneAppWithData()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold transition shadow-sm" title="Lưu toàn bộ web + CSDL + Danh sách in thẻ thành 1 file HTML độc lập">
                             <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
                             <span>Lưu Web + Dữ liệu</span>
+                        </button>
+                        <button type="button" id="btn-hdr-auth-manage" onclick="openAuthManageModal()" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-500/30 hover:bg-indigo-500/45 text-white text-xs font-bold transition border border-indigo-300/40" title="Phân quyền Mail Google">
+                            <i class="fa-solid fa-user-shield text-amber-300 text-[11px]"></i>
+                            <span>Phân quyền</span>
+                        </button>
+                        <button type="button" id="btn-hdr-logout" onclick="logoutAuthUser()" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/80 text-white text-xs font-semibold transition border border-white/15" title="Đăng xuất">
+                            <span id="hdr-user-short" class="max-w-[110px] truncate"></span>
+                            <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
                         </button>
                     </div>
                 </div>
@@ -2183,6 +2347,373 @@
         // ==================== ĐIỀU HƯỚNG, THÔNG BÁO & IN ẤN HỢP NHẤT ====================
         const ALL_TABS = ['input', 'export', 'db', 'design', 'list', 'stats'];
 
+        // ==================== HỆ THỐNG ĐĂNG NHẬP & PHÂN QUYỀN MAIL GOOGLE ====================
+        const LS_AUTH_CFG = 'dhv_auth_config_v1';
+        const LS_AUTH_SESSION = 'dhv_auth_session_v1';
+        const ROLE_LABELS = {
+            admin: 'Quản trị viên',
+            staff: 'Cán bộ nhập & in thẻ',
+            viewer: 'Chỉ xem & in thẻ'
+        };
+        const DEFAULT_AUTH_CONFIG = {
+            requireLogin: true,
+            googleClientId: '',
+            users: [
+                { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', isDefault: true },
+                { email: 'canbo@vinhuni.edu.vn', name: 'Cán bộ Công tác người học', role: 'staff', isDefault: true },
+                { email: 'xem@vinhuni.edu.vn', name: 'Tài khoản Tra cứu & In', role: 'viewer', isDefault: true }
+            ]
+        };
+
+        let authConfig = JSON.parse(JSON.stringify(DEFAULT_AUTH_CONFIG));
+        let currentAuthUser = null;
+
+        function loadAuthState() {
+            try {
+                const rawCfg = localStorage.getItem(LS_AUTH_CFG);
+                if (rawCfg) {
+                    const parsed = JSON.parse(rawCfg);
+                    if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
+                        authConfig = Object.assign({}, DEFAULT_AUTH_CONFIG, parsed);
+                        if (!authConfig.users.some(u => String(u.email || '').toLowerCase() === 'ttanh.dhv@gmail.com')) {
+                            const oldIdx = authConfig.users.findIndex(u => String(u.email || '').toLowerCase() === 'admin@vinhuni.edu.vn' && u.isDefault);
+                            const primaryAdmin = { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', isDefault: true };
+                            if (oldIdx >= 0) authConfig.users[oldIdx] = primaryAdmin;
+                            else authConfig.users.unshift(primaryAdmin);
+                        }
+                    }
+                }
+            } catch (_) {}
+            try {
+                const rawSes = localStorage.getItem(LS_AUTH_SESSION);
+                if (rawSes) {
+                    const u = JSON.parse(rawSes);
+                    if (u && u.email) {
+                        const matched = authConfig.users.find(x => x.email.toLowerCase() === String(u.email).toLowerCase());
+                        if (matched) {
+                            currentAuthUser = Object.assign({}, matched, { picture: u.picture || '' });
+                        }
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function saveAuthConfig() {
+            try { localStorage.setItem(LS_AUTH_CFG, JSON.stringify(authConfig)); } catch (_) {}
+        }
+
+        function saveAuthSession() {
+            try {
+                if (currentAuthUser) localStorage.setItem(LS_AUTH_SESSION, JSON.stringify(currentAuthUser));
+                else localStorage.removeItem(LS_AUTH_SESSION);
+            } catch (_) {}
+        }
+
+        function parseJwtPayload(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (_) { return null; }
+        }
+
+        function initGoogleGsiIfConfigured() {
+            const sec = document.getElementById('google-gsi-section');
+            const wrap = document.getElementById('google-gsi-btn-wrap');
+            if (!sec || !wrap) return;
+            const cid = String(authConfig.googleClientId || '').trim();
+            if (!cid || !window.google?.accounts?.id) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+            wrap.innerHTML = '';
+            try {
+                window.google.accounts.id.initialize({
+                    client_id: cid,
+                    callback: (response) => {
+                        const payload = parseJwtPayload(response.credential);
+                        if (!payload || !payload.email) {
+                            showAuthError('Không đọc được thông tin Mail từ Google.');
+                            return;
+                        }
+                        loginByVerifiedEmail(payload.email, payload.name || '', payload.picture || '');
+                    }
+                });
+                window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', width: 320, text: 'signin_with', locale: 'vi' });
+            } catch (_) {
+                sec.classList.add('hidden');
+            }
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error-msg');
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function loginByVerifiedEmail(emailRaw, googleName = '', picture = '') {
+            const email = String(emailRaw || '').trim().toLowerCase();
+            showAuthError('');
+            if (!email || !email.includes('@')) {
+                showAuthError('Vui lòng nhập địa chỉ Mail Google hợp lệ.');
+                return false;
+            }
+            const found = authConfig.users.find(u => String(u.email).trim().toLowerCase() === email);
+            if (!found) {
+                showAuthError(`Email "${email}" chưa được cấp quyền truy cập hệ thống. Liên hệ Quản trị viên để thêm mail này.`);
+                return false;
+            }
+            currentAuthUser = {
+                email: found.email,
+                name: googleName || found.name || found.email.split('@')[0],
+                role: found.role || 'viewer',
+                picture: picture || ''
+            };
+            saveAuthSession();
+            hideAuthGate();
+            applyAuthRolePermissions();
+            showToast(`Xin chào ${currentAuthUser.name} (${ROLE_LABELS[currentAuthUser.role] || currentAuthUser.role})!`, 'success');
+            return true;
+        }
+
+        function handleEmailAuthLogin() {
+            const inp = document.getElementById('auth-email-input');
+            loginByVerifiedEmail(inp?.value || '');
+        }
+
+        function showAuthGate() {
+            const gate = document.getElementById('auth-gate-overlay');
+            if (!gate) return;
+            gate.classList.remove('hidden');
+            gate.classList.add('flex');
+            initGoogleGsiIfConfigured();
+        }
+
+        function hideAuthGate() {
+            const gate = document.getElementById('auth-gate-overlay');
+            if (!gate) return;
+            gate.classList.add('hidden');
+            gate.classList.remove('flex');
+        }
+
+        function logoutAuthUser() {
+            currentAuthUser = null;
+            saveAuthSession();
+            goHome();
+            applyAuthRolePermissions();
+            if (authConfig.requireLogin) showAuthGate();
+            showToast('Đã đăng xuất tài khoản.', 'info');
+        }
+
+        function getActiveRole() {
+            if (!authConfig.requireLogin) return 'admin';
+            return currentAuthUser?.role || 'viewer';
+        }
+
+        function canAccessTab(tabName) {
+            const role = getActiveRole();
+            if (role === 'admin') return true;
+            if (role === 'staff') return true;
+            // viewer: chỉ xem mẫu xuất, thiết kế/in thẻ, danh sách in, thống kê
+            return ['export', 'design', 'list', 'stats'].includes(tabName);
+        }
+
+        function applyAuthRolePermissions() {
+            const role = getActiveRole();
+            const isAdmin = (role === 'admin');
+            const isStaff = (role === 'staff');
+            const isViewer = (role === 'viewer');
+
+            // Cập nhật thông tin người dùng trên Trang chủ & Header
+            const emailEl = document.getElementById('home-user-email');
+            const roleEl = document.getElementById('home-user-role');
+            const avEl = document.getElementById('home-user-avatar');
+            const hdrShort = document.getElementById('hdr-user-short');
+            const btnHomeManage = document.getElementById('btn-home-auth-manage');
+            const btnHdrManage = document.getElementById('btn-hdr-auth-manage');
+            const btnHomeLogout = document.getElementById('btn-home-logout');
+            const btnHdrLogout = document.getElementById('btn-hdr-logout');
+
+            if (currentAuthUser) {
+                if (emailEl) emailEl.textContent = currentAuthUser.email;
+                if (roleEl) roleEl.textContent = ROLE_LABELS[currentAuthUser.role] || currentAuthUser.role;
+                if (hdrShort) hdrShort.textContent = currentAuthUser.email.split('@')[0];
+                if (avEl) {
+                    avEl.innerHTML = currentAuthUser.picture
+                        ? `<img src="${currentAuthUser.picture}" alt="Avatar" class="w-full h-full object-cover">`
+                        : String(currentAuthUser.name || currentAuthUser.email || 'U').trim().charAt(0).toUpperCase();
+                }
+                if (btnHomeLogout) { btnHomeLogout.classList.remove('hidden'); btnHomeLogout.classList.add('flex'); }
+                if (btnHdrLogout) { btnHdrLogout.classList.remove('hidden'); btnHdrLogout.classList.add('inline-flex'); }
+            } else {
+                if (emailEl) emailEl.textContent = authConfig.requireLogin ? 'Chưa đăng nhập' : 'Chế độ mở tự do';
+                if (roleEl) roleEl.textContent = authConfig.requireLogin ? 'Yêu cầu đăng nhập' : 'Toàn quyền (Tắt khóa)';
+                if (avEl) avEl.textContent = authConfig.requireLogin ? '?' : '✓';
+                if (btnHomeLogout) { btnHomeLogout.classList.add('hidden'); btnHomeLogout.classList.remove('flex'); }
+                if (btnHdrLogout) { btnHdrLogout.classList.add('hidden'); btnHdrLogout.classList.remove('inline-flex'); }
+            }
+
+            // Nút Phân quyền Mail chỉ hiển thị với Admin (hoặc khi tắt chế độ đăng nhập)
+            [btnHomeManage, btnHdrManage].forEach(b => {
+                if (!b) return;
+                if (isAdmin) { b.classList.remove('hidden'); b.classList.add('inline-flex'); }
+                else { b.classList.add('hidden'); b.classList.remove('inline-flex'); }
+            });
+
+            // Ẩn các tab không có quyền với Viewer
+            ['tabBtn-input', 'tabBtn-db'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', isViewer);
+            });
+            // Ẩn nút xóa CSDL nguồn đối với Staff & Viewer
+            document.querySelectorAll('button[onclick*="confirmClearSampleOrAllDb"]').forEach(b => {
+                b.classList.toggle('hidden', !isAdmin);
+            });
+            // Ẩn nút Nạp Excel & Sheets CSDL trên header với Viewer
+            document.querySelectorAll('button[onclick*="openImportModal"], button[onclick*="openDbGSheetsModal"]').forEach(b => {
+                b.classList.toggle('hidden', isViewer || isStaff);
+            });
+        }
+
+        function openAuthManageModal() {
+            if (getActiveRole() !== 'admin') {
+                showToast('Chỉ Quản trị viên mới có quyền chỉnh sửa danh sách Mail Google!', 'warning');
+                return;
+            }
+            const m = document.getElementById('auth-manage-modal');
+            if (!m) return;
+            const tgl = document.getElementById('auth-require-login-toggle');
+            const lbl = document.getElementById('auth-require-login-lbl');
+            if (tgl) tgl.checked = !!authConfig.requireLogin;
+            if (lbl) lbl.textContent = authConfig.requireLogin ? 'Đang bật' : 'Đang tắt';
+            const cidInp = document.getElementById('auth-google-client-id');
+            if (cidInp) cidInp.value = authConfig.googleClientId || '';
+            renderAuthUsersTable();
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeAuthManageModal() {
+            const m = document.getElementById('auth-manage-modal');
+            if (!m) return;
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleRequireLogin(checked) {
+            authConfig.requireLogin = !!checked;
+            const lbl = document.getElementById('auth-require-login-lbl');
+            if (lbl) lbl.textContent = authConfig.requireLogin ? 'Đang bật' : 'Đang tắt';
+            saveAuthConfig();
+            applyAuthRolePermissions();
+            showToast(authConfig.requireLogin ? 'Đã BẬT yêu cầu đăng nhập bằng Mail Google!' : 'Đã TẮT yêu cầu đăng nhập.', 'info');
+        }
+
+        function addAuthorizedEmail() {
+            const emailInp = document.getElementById('new-auth-email');
+            const nameInp = document.getElementById('new-auth-name');
+            const roleSel = document.getElementById('new-auth-role');
+            const email = String(emailInp?.value || '').trim().toLowerCase();
+            const name = String(nameInp?.value || '').trim() || email.split('@')[0];
+            const role = roleSel?.value || 'staff';
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                showToast('Vui lòng nhập địa chỉ Mail Google hợp lệ!', 'warning');
+                return;
+            }
+            if (authConfig.users.some(u => u.email.toLowerCase() === email)) {
+                showToast(`Mail "${email}" đã có trong danh sách phân quyền!`, 'warning');
+                return;
+            }
+            authConfig.users.unshift({ email, name, role, isDefault: false });
+            saveAuthConfig();
+            if (emailInp) emailInp.value = '';
+            if (nameInp) nameInp.value = '';
+            renderAuthUsersTable();
+            showToast(`Đã cấp quyền ${ROLE_LABELS[role]} cho ${email}!`, 'success');
+        }
+
+        function changeAuthorizedEmailRole(email, newRole) {
+            const target = authConfig.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target) return;
+            if (target.role === 'admin' && newRole !== 'admin') {
+                const adminCount = authConfig.users.filter(u => u.role === 'admin').length;
+                if (adminCount <= 1) {
+                    showToast('Phải giữ lại ít nhất 1 Quản trị viên trong hệ thống!', 'warning');
+                    renderAuthUsersTable();
+                    return;
+                }
+            }
+            target.role = newRole;
+            if (currentAuthUser && currentAuthUser.email.toLowerCase() === email.toLowerCase()) {
+                currentAuthUser.role = newRole;
+                saveAuthSession();
+                applyAuthRolePermissions();
+            }
+            saveAuthConfig();
+            renderAuthUsersTable();
+            showToast(`Đã cập nhật quyền cho ${email} thành ${ROLE_LABELS[newRole]}!`, 'success');
+        }
+
+        function deleteAuthorizedEmail(email) {
+            const target = authConfig.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target) return;
+            if (target.role === 'admin' && authConfig.users.filter(u => u.role === 'admin').length <= 1) {
+                showToast('Không thể xóa Quản trị viên cuối cùng!', 'warning');
+                return;
+            }
+            authConfig.users = authConfig.users.filter(u => u.email.toLowerCase() !== email.toLowerCase());
+            saveAuthConfig();
+            renderAuthUsersTable();
+            showToast(`Đã thu hồi quyền truy cập của ${email}.`, 'info');
+        }
+
+        function saveGoogleClientId() {
+            const cid = String(document.getElementById('auth-google-client-id')?.value || '').trim();
+            authConfig.googleClientId = cid;
+            saveAuthConfig();
+            showToast(cid ? 'Đã lưu Google OAuth Client ID!' : 'Đã xóa Google OAuth Client ID (dùng xác thực Mail nội bộ).', 'success');
+        }
+
+        function renderAuthUsersTable() {
+            const tbody = document.getElementById('auth-users-tbody');
+            const cnt = document.getElementById('auth-user-count');
+            if (cnt) cnt.textContent = `${authConfig.users.length} tài khoản`;
+            if (!tbody) return;
+            tbody.innerHTML = authConfig.users.map(u => {
+                const safeEmail = String(u.email).replace(/'/g, "\\'");
+                return `<tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHtml(u.email)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(u.name || '')}</td>
+                    <td class="py-2.5 px-3">
+                        <select onchange="changeAuthorizedEmailRole('${safeEmail}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+                            <option value="admin" ${u.role==='admin'?'selected':''}>Quản trị viên</option>
+                            <option value="staff" ${u.role==='staff'?'selected':''}>Cán bộ nhập &amp; in</option>
+                            <option value="viewer" ${u.role==='viewer'?'selected':''}>Chỉ xem &amp; in</option>
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-3 text-right">
+                        <button type="button" onclick="deleteAuthorizedEmail('${safeEmail}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold" title="Thu hồi quyền">✕</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function initAuthSystem() {
+            loadAuthState();
+            applyAuthRolePermissions();
+            if (authConfig.requireLogin && !currentAuthUser) {
+                showAuthGate();
+            } else {
+                hideAuthGate();
+            }
+        }
+
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
@@ -2215,6 +2746,10 @@
         }
 
         function enterTab(tabName) {
+            if (typeof canAccessTab === 'function' && !canAccessTab(tabName)) {
+                showToast('Tài khoản hiện tại không có quyền truy cập chức năng này!', 'warning');
+                return;
+            }
             const home = document.getElementById('home-launcher');
             const ws = document.getElementById('workspace-shell');
             if (home) home.classList.add('hidden');
@@ -4244,6 +4779,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.vinhuni-logo-img').forEach(img => { img.src = VINHUNI_LOGO_SRC; });
+            if (typeof initAuthSystem === 'function') initAuthSystem();
             loadStorage();
             loadCustomTemplates();
             // Fill first sample into editor so preview opens rich
@@ -5012,7 +5548,8 @@
                     sessionRows,
                     cardStudents: (typeof state !== 'undefined' && Array.isArray(state.students)) ? state.students : [],
                     cardGs: (typeof state !== 'undefined' && state.gs) ? state.gs : null,
-                    cardCustomTemplates: (typeof state !== 'undefined' && Array.isArray(state.customTemplates)) ? state.customTemplates : []
+                    cardCustomTemplates: (typeof state !== 'undefined' && Array.isArray(state.customTemplates)) ? state.customTemplates : [],
+                    authConfig: (typeof authConfig !== 'undefined') ? authConfig : null
                 };
                 const encoded = await compressJsonToBase64(snapshot);
 
@@ -7163,6 +7700,15 @@
                     state.customTemplates = embeddedSnapshot.cardCustomTemplates;
                     if (typeof saveCustomTemplatesStorage === 'function') saveCustomTemplatesStorage();
                     if (typeof renderCustomTemplatesList === 'function') renderCustomTemplatesList();
+                }
+            }
+            if (embeddedSnapshot && embeddedSnapshot.authConfig && Array.isArray(embeddedSnapshot.authConfig.users)) {
+                let hasLocalAuth = false;
+                try { hasLocalAuth = !!localStorage.getItem(LS_AUTH_CFG); } catch (_) {}
+                if (!hasLocalAuth && typeof authConfig !== 'undefined') {
+                    authConfig = embeddedSnapshot.authConfig;
+                    if (typeof saveAuthConfig === 'function') saveAuthConfig();
+                    if (typeof initAuthSystem === 'function') initAuthSystem();
                 }
             }
 
