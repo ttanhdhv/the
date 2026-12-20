@@ -2875,12 +2875,16 @@
             staff: 'Cán bộ nhập & in thẻ',
             viewer: 'Chỉ xem & in thẻ'
         };
+        const DEFAULT_AUTH_SEED_VERSION = 2;
         const DEFAULT_AUTH_CONFIG = {
             requireLogin: true,
             googleClientId: '',
             updatedAt: 0,
+            defaultsVersion: DEFAULT_AUTH_SEED_VERSION,
             users: [
                 { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', tabs: [...ALL_TABS], isDefault: true },
+                { email: 'minhtri1521994@gmail.com', name: 'Minh Trí', role: 'staff', tabs: ['design', 'list', 'batch'], isDefault: false },
+                { email: 'hodungctnh@gmail.com', name: 'Hồ Dung (CTNH)', role: 'staff', tabs: ['input', 'export', 'design'], isDefault: false },
                 { email: 'tuananh51dhv@gmail.com', name: 'tuananh51dhv', role: 'viewer', tabs: [...DEFAULT_ROLE_TABS.viewer], isDefault: false }
             ]
         };
@@ -2905,6 +2909,22 @@
                             const primaryAdmin = { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', isDefault: true };
                             if (oldIdx >= 0) authConfig.users[oldIdx] = primaryAdmin;
                             else authConfig.users.unshift(primaryAdmin);
+                        }
+                        if ((Number(parsed.defaultsVersion) || 0) < DEFAULT_AUTH_SEED_VERSION) {
+                            const seedUsers = [
+                                { email: 'minhtri1521994@gmail.com', name: 'Minh Trí', role: 'staff', tabs: ['design', 'list', 'batch'], isDefault: false },
+                                { email: 'hodungctnh@gmail.com', name: 'Hồ Dung (CTNH)', role: 'staff', tabs: ['input', 'export', 'design'], isDefault: false }
+                            ];
+                            seedUsers.forEach(su => {
+                                const exIdx = authConfig.users.findIndex(u => normalizeEmail(u.email) === normalizeEmail(su.email));
+                                if (exIdx >= 0) {
+                                    authConfig.users[exIdx] = Object.assign({}, authConfig.users[exIdx], { role: su.role, tabs: [...su.tabs] });
+                                } else {
+                                    authConfig.users.push(Object.assign({}, su));
+                                }
+                            });
+                            authConfig.defaultsVersion = DEFAULT_AUTH_SEED_VERSION;
+                            try { localStorage.setItem(LS_AUTH_CFG, JSON.stringify(authConfig)); } catch (_) {}
                         }
                     }
                 }
