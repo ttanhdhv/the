@@ -614,6 +614,15 @@
                             <tbody id="auth-users-tbody" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
+                    <div class="mt-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="text-[11px] text-amber-900 leading-relaxed flex-1 min-w-[220px]">
+                            <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+                            Danh sách trên có hiệu lực ngay trên <b>trình duyệt hiện tại</b>. Nếu gửi cho người khác đăng nhập trên <b>máy hoặc trình duyệt khác</b>, hãy bấm nút bên cạnh để lưu file Web mới kèm danh sách phân quyền.
+                        </div>
+                        <button type="button" onclick="downloadStandaloneAppWithData()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-floppy-disk"></i> Lưu file Web kèm phân quyền
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Tùy chọn gắn Google OAuth Client ID thật (cho bản đưa lên web HTTPS) -->
@@ -2358,25 +2367,30 @@
         const DEFAULT_AUTH_CONFIG = {
             requireLogin: true,
             googleClientId: '',
+            updatedAt: 0,
             users: [
                 { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', isDefault: true },
-                { email: 'canbo@vinhuni.edu.vn', name: 'Cán bộ Công tác người học', role: 'staff', isDefault: true },
-                { email: 'xem@vinhuni.edu.vn', name: 'Tài khoản Tra cứu & In', role: 'viewer', isDefault: true }
+                { email: 'tuananh51dhv@gmail.com', name: 'tuananh51dhv', role: 'viewer', isDefault: false }
             ]
         };
 
         let authConfig = JSON.parse(JSON.stringify(DEFAULT_AUTH_CONFIG));
         let currentAuthUser = null;
 
-        function loadAuthState() {
+        function normalizeEmail(raw) {
+            return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').toLowerCase();
+        }
+
+        function loadAuthConfigFromStorage() {
             try {
                 const rawCfg = localStorage.getItem(LS_AUTH_CFG);
                 if (rawCfg) {
                     const parsed = JSON.parse(rawCfg);
                     if (parsed && Array.isArray(parsed.users) && parsed.users.length > 0) {
                         authConfig = Object.assign({}, DEFAULT_AUTH_CONFIG, parsed);
-                        if (!authConfig.users.some(u => String(u.email || '').toLowerCase() === 'ttanh.dhv@gmail.com')) {
-                            const oldIdx = authConfig.users.findIndex(u => String(u.email || '').toLowerCase() === 'admin@vinhuni.edu.vn' && u.isDefault);
+                        authConfig.users = authConfig.users.map(u => Object.assign({}, u, { email: normalizeEmail(u.email) })).filter(u => u.email);
+                        if (!authConfig.users.some(u => normalizeEmail(u.email) === 'ttanh.dhv@gmail.com')) {
+                            const oldIdx = authConfig.users.findIndex(u => normalizeEmail(u.email) === 'admin@vinhuni.edu.vn' && u.isDefault);
                             const primaryAdmin = { email: 'ttanh.dhv@gmail.com', name: 'Quản trị viên ĐH Vinh', role: 'admin', isDefault: true };
                             if (oldIdx >= 0) authConfig.users[oldIdx] = primaryAdmin;
                             else authConfig.users.unshift(primaryAdmin);
@@ -2384,12 +2398,16 @@
                     }
                 }
             } catch (_) {}
+        }
+
+        function loadAuthState() {
+            loadAuthConfigFromStorage();
             try {
                 const rawSes = localStorage.getItem(LS_AUTH_SESSION);
                 if (rawSes) {
                     const u = JSON.parse(rawSes);
                     if (u && u.email) {
-                        const matched = authConfig.users.find(x => x.email.toLowerCase() === String(u.email).toLowerCase());
+                        const matched = authConfig.users.find(x => normalizeEmail(x.email) === normalizeEmail(u.email));
                         if (matched) {
                             currentAuthUser = Object.assign({}, matched, { picture: u.picture || '' });
                         }
@@ -2399,8 +2417,16 @@
         }
 
         function saveAuthConfig() {
+            authConfig.updatedAt = Date.now();
             try { localStorage.setItem(LS_AUTH_CFG, JSON.stringify(authConfig)); } catch (_) {}
         }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === LS_AUTH_CFG) {
+                loadAuthConfigFromStorage();
+                if (typeof renderAuthUsersTable === 'function') renderAuthUsersTable();
+            }
+        });
 
         function saveAuthSession() {
             try {
@@ -2456,13 +2482,14 @@
         }
 
         function loginByVerifiedEmail(emailRaw, googleName = '', picture = '') {
-            const email = String(emailRaw || '').trim().toLowerCase();
+            loadAuthConfigFromStorage();
+            const email = normalizeEmail(emailRaw);
             showAuthError('');
             if (!email || !email.includes('@')) {
                 showAuthError('Vui lòng nhập địa chỉ Mail Google hợp lệ.');
                 return false;
             }
-            const found = authConfig.users.find(u => String(u.email).trim().toLowerCase() === email);
+            const found = authConfig.users.find(u => normalizeEmail(u.email) === email);
             if (!found) {
                 showAuthError(`Email "${email}" chưa được cấp quyền truy cập hệ thống. Liên hệ Quản trị viên để thêm mail này.`);
                 return false;
@@ -2617,7 +2644,7 @@
             const emailInp = document.getElementById('new-auth-email');
             const nameInp = document.getElementById('new-auth-name');
             const roleSel = document.getElementById('new-auth-role');
-            const email = String(emailInp?.value || '').trim().toLowerCase();
+            const email = normalizeEmail(emailInp?.value || '');
             const name = String(nameInp?.value || '').trim() || email.split('@')[0];
             const role = roleSel?.value || 'staff';
 
@@ -7703,11 +7730,18 @@
                 }
             }
             if (embeddedSnapshot && embeddedSnapshot.authConfig && Array.isArray(embeddedSnapshot.authConfig.users)) {
-                let hasLocalAuth = false;
-                try { hasLocalAuth = !!localStorage.getItem(LS_AUTH_CFG); } catch (_) {}
-                if (!hasLocalAuth && typeof authConfig !== 'undefined') {
-                    authConfig = embeddedSnapshot.authConfig;
-                    if (typeof saveAuthConfig === 'function') saveAuthConfig();
+                let localUpdatedAt = -1;
+                try {
+                    const rawLocal = localStorage.getItem(LS_AUTH_CFG);
+                    if (rawLocal) {
+                        const parsedLocal = JSON.parse(rawLocal);
+                        localUpdatedAt = Number(parsedLocal?.updatedAt || 0);
+                    }
+                } catch (_) {}
+                const snapUpdatedAt = Number(embeddedSnapshot.authConfig.updatedAt || 0);
+                if ((localUpdatedAt < 0 || snapUpdatedAt > localUpdatedAt) && typeof authConfig !== 'undefined') {
+                    authConfig = Object.assign({}, DEFAULT_AUTH_CONFIG, embeddedSnapshot.authConfig);
+                    try { localStorage.setItem(LS_AUTH_CFG, JSON.stringify(authConfig)); } catch (_) {}
                     if (typeof initAuthSystem === 'function') initAuthSystem();
                 }
             }
