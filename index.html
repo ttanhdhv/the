@@ -1312,6 +1312,20 @@
                     <span class="text-[14px] font-bold text-slate-800 leading-snug">Danh sách in thẻ</span>
                 </button>
 
+                <button type="button" onclick="enterTab('batch')" class="home-nav-card w-full h-[126px] sm:h-[134px] p-4 flex flex-col items-center justify-center text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-layer-group text-[22px]"></i>
+                    </div>
+                    <span class="text-[14px] font-bold text-slate-800 leading-snug">In đồng loạt (Sheets + Drive)</span>
+                </button>
+
+                <button type="button" onclick="enterTab('crop')" class="home-nav-card w-full h-[126px] sm:h-[134px] p-4 flex flex-col items-center justify-center text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-crop-simple text-[22px]"></i>
+                    </div>
+                    <span class="text-[14px] font-bold text-slate-800 leading-snug">Cắt ảnh thẻ</span>
+                </button>
+
                 <button type="button" onclick="enterTab('stats')" class="home-nav-card w-full h-[126px] sm:h-[134px] p-4 flex flex-col items-center justify-center text-center group">
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
                         <i class="fa-solid fa-chart-column text-[22px]"></i>
@@ -1416,6 +1430,15 @@
                         <i class="fa-solid fa-list-check text-[11px]"></i>
                         <span>Danh sách in</span>
                         <span id="badge-list-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white font-bold">0</span>
+                    </button>
+                    <button type="button" id="btn-tab-batch" onclick="switchTab('batch')" class="tab-nav-btn flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs font-medium whitespace-nowrap transition">
+                        <i class="fa-solid fa-layer-group text-[11px]"></i>
+                        <span>In đồng loạt</span>
+                        <span id="badge-batch-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white/20 text-white font-bold">0</span>
+                    </button>
+                    <button type="button" id="btn-tab-crop" onclick="switchTab('crop')" class="tab-nav-btn flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs font-medium whitespace-nowrap transition">
+                        <i class="fa-solid fa-crop-simple text-[11px]"></i>
+                        <span>Cắt ảnh thẻ</span>
                     </button>
                     <button type="button" id="btn-tab-stats" onclick="switchTab('stats')" class="tab-nav-btn flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs font-medium whitespace-nowrap transition">
                         <i class="fa-solid fa-chart-pie text-[11px]"></i>
@@ -2267,6 +2290,7 @@
                             <button type="button" onclick="syncAllGSheets(true)" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-rotate"></i><span>Đồng bộ Sheets</span>
                             </button>
+                            <button type="button" onclick="switchTab('batch')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-layer-group"></i><span>In đồng loạt (Sheets + Drive)</span></button>
                             <button type="button" onclick="printSelectedBatch(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
                                 <i class="fa-solid fa-print"></i><span>In thẻ đã chọn</span>
                             </button>
@@ -2311,6 +2335,441 @@
                             </thead>
                             <tbody id="student-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
                         </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <!-- TAB MỚI: IN ĐỒNG LOẠT TỪ GOOGLE SHEETS + THƯ MỤC ẢNH GOOGLE DRIVE -->
+            <section id="tab-batch" class="hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 inline-flex items-center justify-center">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </span>
+                                <span>In thẻ đồng loạt từ Google Trang tính &amp; Thư mục ảnh Google Drive</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Dán link Google Trang tính chứa danh sách sinh viên và link thư mục ảnh Google Drive đã chia sẻ, bấm kết nối để hệ thống tự động ghép ảnh theo MSSV / Mã ảnh / Họ tên và in đồng loạt.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openBatchSheetCropper()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-crop-simple"></i><span>Cắt ảnh theo tấm → Lưu Drive</span></button>
+                            <button type="button" onclick="toggleBatchDriveConfigBox()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-amber-600"></i>
+                                <span>Cấu hình kết nối Drive</span>
+                            </button>
+                            <button type="button" onclick="loadBatchDemoSample()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-flask"></i>
+                                <span>Nạp thử dữ liệu mẫu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Khối nhập Link Trang tính + Link Thư mục Drive -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                        <div class="lg:col-span-5 space-y-1.5">
+                            <label for="batch-sheet-url" class="block text-xs font-bold text-slate-700">
+                                <i class="fa-solid fa-table text-emerald-600 mr-1"></i>
+                                Link Google Trang tính (Google Sheets)
+                            </label>
+                            <input id="batch-sheet-url" type="url"
+                                placeholder="https://docs.google.com/spreadsheets/d/..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none" />
+                            <div class="flex items-center gap-2">
+                                <input id="batch-sheet-tab" type="text"
+                                    placeholder="Tên tab trang tính (để trống = tự nhận)"
+                                    class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] focus:bg-white focus:border-blue-500 outline-none" />
+                                <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition flex items-center gap-1" title="Hoặc nạp file Excel/CSV từ máy tính">
+                                    <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                                    <span>File Excel/CSV</span>
+                                    <input id="batch-local-sheet-file" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleBatchLocalSheetFile(event)" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-1.5">
+                            <label for="batch-drive-url" class="block text-xs font-bold text-slate-700">
+                                <i class="fa-brands fa-google-drive text-blue-600 mr-1"></i>
+                                Link Thư mục ảnh trên Google Drive (đã chia sẻ)
+                            </label>
+                            <input id="batch-drive-url" type="url"
+                                placeholder="https://drive.google.com/drive/folders/..."
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none" />
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-500">Đặt tên ảnh theo <b>MSSV</b>, <b>Mã ảnh</b> hoặc <b>Họ tên</b></span>
+                                <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold whitespace-nowrap transition flex items-center gap-1" title="Chọn nhanh thư mục ảnh đã đồng bộ trên máy / Google Drive Desktop">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    <span>Chọn thư mục ảnh trên máy</span>
+                                    <input id="batch-local-folder-input" type="file" webkitdirectory multiple accept="image/*" class="hidden" onchange="handleBatchLocalPhotoFolder(event)" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 flex flex-col justify-between gap-2 pt-0 lg:pt-5">
+                            <button id="btn-batch-connect" type="button" onclick="runBatchSheetDriveConnect()"
+                                class="w-full flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 to-teal-600 hover:from-blue-800 hover:to-teal-700 text-white text-xs font-extrabold shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Kết nối &amp; Ghép ảnh</span>
+                            </button>
+                            <button type="button" onclick="rematchBatchDrivePhotos()"
+                                class="w-full px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                                <span>Ghép lại ảnh</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái kết nối -->
+                    <div id="batch-connect-status" class="hidden rounded-xl px-4 py-3 text-xs font-medium border"></div>
+
+                    <!-- Khối cấu hình kết nối Drive (API Key hoặc Apps Script 1 chạm) -->
+                    <div id="batch-drive-config-box" class="hidden rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-plug-circle-bolt text-amber-600"></i>
+                                <span>Cấu hình đọc danh sách file trong Thư mục Google Drive (chỉ cần cài 1 lần, tự nhớ trên máy)</span>
+                            </div>
+                            <button type="button" onclick="toggleBatchDriveConfigBox(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800">
+                                <i class="fa-solid fa-xmark"></i> Đóng
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+                                <div class="text-xs font-bold text-slate-800">Cách 1 (Khuyên dùng): Link Google Apps Script Web App</div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    Tạo 1 script miễn phí trên <b>script.google.com</b>, dán đoạn mã bên dưới rồi chọn <i>Triển khai → Ứng dụng web → Bất kỳ ai</i>. Đọc được mọi thư mục Drive chia sẻ không giới hạn.
+                                </p>
+                                <input id="batch-drive-gas-url" type="url"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" />
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="copyBatchDriveAppsScript()"
+                                        class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-copy"></i> Copy mã Apps Script (Đọc &amp; Lưu Drive)
+                                    </button>
+                                    <button type="button" onclick="saveBatchDriveConfig()"
+                                        class="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold transition">
+                                        Lưu cấu hình
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+                                <div class="text-xs font-bold text-slate-800">Cách 2: Google Drive API Key</div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    Dán Google Cloud API Key đã bật <b>Google Drive API</b>. Hệ thống sẽ gọi trực tiếp API Drive để liệt kê toàn bộ ảnh trong thư mục chia sẻ công khai.
+                                </p>
+                                <input id="batch-drive-api-key" type="text"
+                                    placeholder="AIzaSy..."
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600" />
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-slate-400">Hoặc dùng nút <b>Chọn thư mục ảnh trên máy</b> không cần cấu hình.</span>
+                                    <button type="button" onclick="saveBatchDriveConfig()"
+                                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold transition shrink-0">
+                                        Lưu Key
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh KPI ghép khớp & Tùy chọn in đồng loạt -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+                            <div class="text-[11px] font-semibold text-slate-500">SV nạp từ Trang tính</div>
+                            <div id="batch-kpi-total" class="text-xl font-black text-slate-900">0</div>
+                        </div>
+                        <div class="rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5">
+                            <div class="text-[11px] font-semibold text-blue-700">Ảnh nạp từ Drive / Máy</div>
+                            <div id="batch-kpi-photos" class="text-xl font-black text-blue-800">0</div>
+                        </div>
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5">
+                            <div class="text-[11px] font-semibold text-emerald-700">Đã ghép khớp ảnh</div>
+                            <div id="batch-kpi-matched" class="text-xl font-black text-emerald-700">0</div>
+                        </div>
+                        <div class="rounded-xl border border-amber-200 bg-amber-50/50 px-3.5 py-2.5">
+                            <div class="text-[11px] font-semibold text-amber-700">Chưa có ảnh</div>
+                            <div id="batch-kpi-missing" class="text-xl font-black text-amber-700">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh điều khiển Mẫu thẻ, Bộ lọc & Nút In đồng loạt -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-xs font-bold text-slate-700">Mẫu thẻ in:</label>
+                            <select id="batch-card-orientation" onchange="onBatchTemplateChange()"
+                                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-blue-600">
+                                <option value="horizontal">Thẻ Ngang ĐH Vinh (CR80)</option>
+                                <option value="vertical">Thẻ Dọc ĐH Vinh (CR80)</option>
+                                <option value="chuyen_v2">Thẻ THPT Chuyên (Ảnh lớn 3×4)</option>
+                            </select>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 ml-1 cursor-pointer">
+                                <input id="batch-show-crop" type="checkbox" checked class="accent-blue-700 rounded" />
+                                <span>Dấu cắt thẻ</span>
+                            </label>
+                            <select id="batch-filter-status" onchange="renderBatchDriveTable()"
+                                class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none">
+                                <option value="all">Lọc: Tất cả</option>
+                                <option value="matched">Chỉ SV đã có ảnh</option>
+                                <option value="missing">Chỉ SV thiếu ảnh</option>
+                            </select>
+                            <input id="batch-search-input" type="text" oninput="renderBatchDriveTable()"
+                                placeholder="Tìm MSSV, Họ tên, Lớp..."
+                                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs outline-none focus:border-blue-500 w-44" />
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="pushBatchDriveToPrintList()"
+                                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>Đẩy sang Danh sách in</span>
+                            </button>
+                            <button type="button" onclick="openBatchPrintTab()"
+                                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-up-right-from-square"></i>
+                                <span>Tab in đồng loạt</span>
+                            </button>
+                            <button type="button" onclick="printBatchDriveCards()"
+                                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i>
+                                <span>In đồng loạt ngay</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng danh sách SV đã nạp & ảnh đã ghép -->
+                    <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                        <table class="w-full text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="px-3 py-2.5 text-center w-10">
+                                        <input id="batch-select-all" type="checkbox" checked onchange="toggleBatchSelectAll(this.checked)" class="accent-blue-700 rounded" />
+                                    </th>
+                                    <th class="px-2 py-2.5 text-center w-10">STT</th>
+                                    <th class="px-3 py-2.5 text-center w-16">Ảnh 3×4</th>
+                                    <th class="px-3 py-2.5 text-left">Họ và tên</th>
+                                    <th class="px-3 py-2.5 text-left">MSSV / Mã HS</th>
+                                    <th class="px-3 py-2.5 text-left">Ngày sinh</th>
+                                    <th class="px-3 py-2.5 text-left">Ngành / Lớp</th>
+                                    <th class="px-3 py-2.5 text-left">Khóa</th>
+                                    <th class="px-3 py-2.5 text-left">Trạng thái ảnh</th>
+                                    <th class="px-3 py-2.5 text-center w-28">Gán ảnh tay</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-drive-tbody" class="divide-y divide-slate-100">
+                                <tr>
+                                    <td colspan="10" class="px-4 py-10 text-center text-slate-400">
+                                        Chưa có dữ liệu. Hãy dán link Google Trang tính và link Thư mục ảnh Google Drive rồi bấm <b>Kết nối &amp; Ghép ảnh</b>.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <!-- TAB MỚI: CẮT ẢNH THẺ THEO DANH SÁCH & LƯU VÀO DRIVE -->
+            <section id="tab-crop" class="hidden space-y-3">
+                <div class="ui-card overflow-hidden flex flex-col" style="min-height: calc(100vh - 155px);">
+                    <!-- Thanh tiêu đề & nút đẩy ảnh gốc -->
+                    <div class="bg-gradient-to-r from-[#0f4c81] to-teal-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-sky-200 shrink-0">
+                                <i class="fa-solid fa-crop-simple text-base"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base leading-tight truncate">Cắt ảnh thẻ 3×4 theo danh sách &amp; Lưu vào Drive</h2>
+                                <p class="text-[11px] text-sky-100/90 truncate">Kéo khung 3×4 vào khuôn mặt → bấm chọn tên ở danh sách bên phải → bấm Lưu ảnh vào Drive hoặc Lưu máy</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="toggleCropQuickLinkBar()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-brands fa-google-drive text-emerald-300"></i>
+                                <span>Liên kết Trang tính / Drive</span>
+                            </button>
+                            <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <span>Đẩy tấm ảnh gốc</span>
+                                <input id="batch-crop-file-input" type="file" accept="image/*" class="hidden" onchange="handleBatchCropSheetUpload(event)" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Thanh liên kết nhanh Google Sheets + Drive ngay trong tab Cắt ảnh thẻ -->
+                    <div id="crop-quick-link-bar" class="hidden bg-blue-50/90 border-b border-blue-200 px-4 py-3 space-y-2">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                            <div class="lg:col-span-4">
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Link Google Trang tính (hoặc chọn file Excel/CSV)</label>
+                                <div class="flex gap-1.5">
+                                    <input id="crop-link-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."
+                                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-600" />
+                                    <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-emerald-700 text-[11px] font-bold shrink-0 flex items-center gap-1" title="Nạp danh sách từ file Excel/CSV">
+                                        <i class="fa-solid fa-file-excel"></i><span>Excel</span>
+                                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleBatchLocalSheetFile(event); setTimeout(() => { const s = document.getElementById('batch-crop-source-select'); if (s) s.value='batch'; renderBatchCropStudentList(); autoSelectFirstBatchCropStudent(); }, 350);" />
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-4">
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Link Thư mục ảnh Google Drive (lưu ảnh đã cắt)</label>
+                                <input id="crop-link-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/..."
+                                    class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-600" />
+                            </div>
+                            <div class="lg:col-span-4 flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="applyCropQuickLinksAndConnect()" class="flex-1 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plug"></i><span>Kết nối danh sách</span>
+                                </button>
+                                <button type="button" onclick="switchTab('batch'); toggleBatchDriveConfigBox(true);" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold transition" title="Cài đặt Link Apps Script (1 chạm) để lưu trực tiếp vào Drive">
+                                    <i class="fa-solid fa-key"></i> Apps Script
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-toolbar: Zoom + Quy tắc đặt tên file + Trạng thái Drive -->
+                    <div class="bg-slate-900 text-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 border-b border-slate-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span id="batch-crop-file-meta" class="font-mono text-[11px] text-slate-300 truncate">Chưa nạp tấm ảnh gốc</span>
+                            <span id="batch-crop-drive-pill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">
+                                <i class="fa-brands fa-google-drive text-sky-400"></i>
+                                <span id="batch-crop-drive-pill-text">Chưa gắn thư mục Drive</span>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] text-slate-400">Thu phóng:</span>
+                            <button type="button" onclick="adjustBatchCropZoom(-0.1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">−</button>
+                            <span id="batch-crop-zoom-label" class="w-11 text-center font-mono font-bold text-sky-300">100%</span>
+                            <button type="button" onclick="adjustBatchCropZoom(0.1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+                            <button type="button" onclick="fitBatchCropSheet()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold">Vừa khung</button>
+                            <select id="batch-crop-name-rule" onchange="refreshBatchCropTargetFilename()"
+                                class="ml-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 text-[11px] font-semibold outline-none">
+                                <option value="msv">Tên file: MSSV.jpg</option>
+                                <option value="maAnh">Tên file: Mã ảnh.jpg</option>
+                                <option value="msv_name">Tên file: MSSV_HoTen.jpg</option>
+                                <option value="name">Tên file: HoTen.jpg</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Khung chia 2 cột: Trái = Vùng cắt ảnh 3x4 | Phải = Xem trước + Danh sách liên kết chọn tên -->
+                    <div class="flex-1 flex flex-col lg:flex-row min-h-[540px] overflow-hidden">
+                        <!-- TRÁI: Vùng cắt ảnh theo tấm (lề thoáng, không bao giờ bị che khúc trên) -->
+                        <div id="batch-crop-viewport" class="flex-1 bg-slate-950 overflow-auto relative p-6 sm:p-10 flex items-start justify-center min-h-[340px] max-h-[76vh]">
+                            <div id="batch-crop-empty" class="m-auto text-center space-y-3 max-w-sm">
+                                <div class="w-16 h-16 rounded-2xl bg-slate-800 text-sky-400 flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fa-solid fa-images"></i>
+                                </div>
+                                <div class="text-sm font-bold text-white">Chưa có tấm ảnh gốc</div>
+                                <p class="text-xs text-slate-400 leading-relaxed">Bấm <b>Đẩy tấm ảnh gốc</b> (hoặc kéo thả tấm ảnh nhiều người vào đây), sau đó kéo khung 3×4 tới từng khuôn mặt và bấm chọn tên ở danh sách bên phải để lưu.</p>
+                                <button type="button" onclick="document.getElementById('batch-crop-file-input').click()"
+                                    class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition">
+                                    <i class="fa-solid fa-upload mr-1.5"></i>Chọn tấm ảnh gốc
+                                </button>
+                            </div>
+
+                            <div id="batch-crop-stage" class="hidden relative select-none shadow-2xl" style="transform-origin: top left;">
+                                <img id="batch-crop-img" alt="Tấm ảnh gốc" draggable="false" class="block max-w-none pointer-events-none select-none" />
+                                <div id="batch-crop-box"
+                                    class="absolute border-2 border-sky-400 bg-sky-400/10 cursor-move"
+                                    style="box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.55); touch-action: none;">
+                                    <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-40">
+                                        <div class="border-r border-b border-white/60"></div>
+                                        <div class="border-r border-b border-white/60"></div>
+                                        <div class="border-b border-white/60"></div>
+                                        <div class="border-r border-b border-white/60"></div>
+                                        <div class="border-r border-b border-white/60"></div>
+                                        <div class="border-b border-white/60"></div>
+                                        <div class="border-r border-white/60"></div>
+                                        <div class="border-r border-white/60"></div>
+                                        <div></div>
+                                    </div>
+                                    <span class="absolute -top-6 left-0 px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-bold pointer-events-none whitespace-nowrap">Khung 3×4</span>
+                                    <div data-bcrop-handle="nw" class="absolute -top-2 -left-2 w-4 h-4 rounded-sm bg-white border-2 border-sky-500 cursor-nwse-resize"></div>
+                                    <div data-bcrop-handle="ne" class="absolute -top-2 -right-2 w-4 h-4 rounded-sm bg-white border-2 border-sky-500 cursor-nesw-resize"></div>
+                                    <div data-bcrop-handle="sw" class="absolute -bottom-2 -left-2 w-4 h-4 rounded-sm bg-white border-2 border-sky-500 cursor-nesw-resize"></div>
+                                    <div data-bcrop-handle="se" class="absolute -bottom-2 -right-2 w-4 h-4 rounded-sm bg-white border-2 border-sky-500 cursor-nwse-resize"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PHẢI: Xem trước 3x4 + Lưu Drive / Lưu máy + Danh sách liên kết chọn tên -->
+                        <aside class="w-full lg:w-[400px] xl:w-[430px] shrink-0 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col max-h-[76vh]">
+                            <!-- Khối xem trước & nút Lưu -->
+                            <div class="p-3.5 bg-white border-b border-slate-200 space-y-2.5 shrink-0">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-[72px] h-[96px] shrink-0 rounded-lg border-2 border-blue-200 bg-slate-100 overflow-hidden flex items-center justify-center shadow-inner">
+                                        <canvas id="batch-crop-preview-canvas" width="300" height="400" class="w-full h-full object-cover"></canvas>
+                                    </div>
+                                    <div class="flex-1 min-w-0 space-y-1.5">
+                                        <div class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Người được chọn lưu ảnh</div>
+                                        <div id="batch-crop-selected-name" class="text-sm font-extrabold text-slate-900 truncate">Chưa chọn tên trong danh sách</div>
+                                        <div id="batch-crop-selected-meta" class="text-[11px] text-slate-500 truncate">Bấm vào 1 sinh viên bên dưới để chọn tên</div>
+                                        <div class="pt-0.5">
+                                            <label for="batch-crop-filename-input" class="block text-[10px] font-bold text-slate-500 mb-0.5">Tên file ảnh sẽ lưu:</label>
+                                            <input id="batch-crop-filename-input" type="text" placeholder="VD: 265748020110001.jpg"
+                                                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 font-mono text-xs font-bold text-slate-900 outline-none" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                                    <input id="batch-crop-auto-next" type="checkbox" checked class="accent-blue-700 rounded" />
+                                    <span>Tự chuyển sang người chưa có ảnh tiếp theo sau khi lưu</span>
+                                </label>
+
+                                <div id="batch-crop-save-status" class="hidden rounded-lg px-2.5 py-1.5 text-[11px] font-semibold border"></div>
+
+                                <div class="grid grid-cols-12 gap-1.5">
+                                    <button id="btn-batch-crop-save-drive" type="button" onclick="saveCroppedPhotoToLinkedDrive()"
+                                        class="col-span-6 py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-brands fa-google-drive"></i>
+                                        <span>Lưu Drive</span>
+                                    </button>
+                                    <button type="button" onclick="downloadCroppedBatchPhoto()" title="Tải ảnh đã cắt về máy đồng thời gắn vào danh sách in"
+                                        class="col-span-3 py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span>Lưu máy</span>
+                                    </button>
+                                    <button type="button" onclick="sendCroppedPhotoToCardDesigner()" title="Gắn ảnh vừa cắt cùng thông tin người đang chọn sang tab Thiết kế thẻ"
+                                        class="col-span-3 py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-id-card"></i>
+                                        <span>Lên thẻ</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Bộ chọn nguồn danh sách & tìm kiếm -->
+                            <div class="px-3.5 py-2.5 bg-slate-100/80 border-b border-slate-200 space-y-2 shrink-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-extrabold text-slate-800">
+                                        <i class="fa-solid fa-users text-blue-600 mr-1"></i>
+                                        Danh sách (<span id="batch-crop-list-count">0</span>)
+                                    </span>
+                                    <select id="batch-crop-source-select" onchange="renderBatchCropStudentList(); autoSelectFirstBatchCropStudent();"
+                                        class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-700 outline-none">
+                                        <option value="batch">Trang tính (In đồng loạt)</option>
+                                        <option value="session">Phiên nhập MSSV</option>
+                                        <option value="db">CSDL Hồ sơ SV</option>
+                                        <option value="chuyen">HS THPT Chuyên</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <input id="batch-crop-search" type="text" oninput="renderBatchCropStudentList()"
+                                        placeholder="Tìm nhanh họ tên, MSSV, lớp..."
+                                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:border-blue-600" />
+                                    <select id="batch-crop-filter" onchange="renderBatchCropStudentList()"
+                                        class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-700 outline-none">
+                                        <option value="missing">Chưa có ảnh</option>
+                                        <option value="all">Tất cả</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Danh sách sinh viên để bấm chọn tên -->
+                            <div id="batch-crop-student-list" class="flex-1 overflow-y-auto divide-y divide-slate-200/70 bg-white"></div>
+                        </aside>
                     </div>
                 </div>
             </section>
@@ -2546,7 +3005,7 @@
             if (role === 'admin') return true;
             if (role === 'staff') return true;
             // viewer: chỉ xem mẫu xuất, thiết kế/in thẻ, danh sách in, thống kê
-            return ['export', 'design', 'list', 'stats'].includes(tabName);
+            return ['export', 'design', 'list', 'batch', 'crop', 'stats'].includes(tabName);
         }
 
         function applyAuthRolePermissions() {
@@ -2788,7 +3247,7 @@
             if (typeof currentTab !== 'undefined') currentTab = tabName;
 
             const dbTabs = ['input', 'export', 'db'];
-            const cardTabs = ['design', 'list', 'stats'];
+            const cardTabs = ['design', 'list', 'batch', 'crop', 'stats'];
 
             for (const t of dbTabs) {
                 const sec = document.getElementById(`tabContent-${t}`);
@@ -2820,6 +3279,7 @@
             if (tabName === 'db' && typeof renderDbTable === 'function') renderDbTable();
             if (tabName === 'design' && typeof renderCardPreview === 'function') renderCardPreview();
             if (tabName === 'list' && typeof renderStudentList === 'function') renderStudentList();
+            if (tabName === 'crop' && typeof initCropTabView === 'function') initCropTabView();
             if (tabName === 'stats' && typeof renderStats === 'function') renderStats();
 
             syncUnifiedCounters();
@@ -7758,6 +8218,1355 @@
 
         document.addEventListener('DOMContentLoaded', initApplication);
     
-    </script>
+    
+
+        // ==================== MODULE IN ĐỒNG LOẠT (GOOGLE SHEETS + THƯ MỤC ẢNH DRIVE) ====================
+        const LS_BATCH_DRIVE_CFG = 'dhv_batch_drive_cfg_v1';
+        const batchDriveState = {
+            students: [], // [{ id, hoTen, ngaySinh, msv, nganh, truongCon, khoa, validFrom, validTo, maAnh, photoUrlInSheet, photoDataUrl, matchReason, selected }]
+            photos: [],   // [{ name, baseName, normName, digits, url, source }]
+            config: {
+                sheetUrl: '',
+                sheetTab: '',
+                driveUrl: '',
+                gasUrl: '',
+                apiKey: ''
+            }
+        };
+
+        const BATCH_DRIVE_APPS_SCRIPT_CODE = `function doGet(e) {
+  var folderId = (e && e.parameter && e.parameter.folderId) ? String(e.parameter.folderId).trim() : '';
+  if (!folderId) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Thiếu folderId' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  try {
+    var folder = DriveApp.getFolderById(folderId);
+    var files = folder.getFiles();
+    var list = [];
+    while (files.hasNext()) {
+      var f = files.next();
+      var mime = f.getMimeType() || '';
+      if (mime.indexOf('image/') === 0) {
+        list.push({ id: f.getId(), name: f.getName(), mimeType: mime });
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, count: list.length, files: list }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    var folderId = String(payload.folderId || '').trim();
+    var fileName = String(payload.fileName || 'anh_the.jpg').trim();
+    var mimeType = payload.mimeType || 'image/jpeg';
+    if (!folderId || !payload.base64) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Thiếu folderId hoặc dữ liệu ảnh' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var bytes = Utilities.base64Decode(payload.base64);
+    var blob = Utilities.newBlob(bytes, mimeType, fileName);
+    var folder = DriveApp.getFolderById(folderId);
+    var existing = folder.getFilesByName(fileName);
+    while (existing.hasNext()) { existing.next().setTrashed(true); }
+    var created = folder.createFile(blob);
+    try { created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (_) {}
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, id: created.getId(), name: created.getName() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+        function loadBatchDriveConfig() {
+            try {
+                const raw = localStorage.getItem(LS_BATCH_DRIVE_CFG);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    Object.assign(batchDriveState.config, parsed || {});
+                }
+            } catch (_) {}
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+            setVal('batch-sheet-url', batchDriveState.config.sheetUrl);
+            setVal('batch-sheet-tab', batchDriveState.config.sheetTab);
+            setVal('batch-drive-url', batchDriveState.config.driveUrl);
+            setVal('batch-drive-gas-url', batchDriveState.config.gasUrl);
+            setVal('batch-drive-api-key', batchDriveState.config.apiKey);
+        }
+
+        function saveBatchDriveConfig(silent = false) {
+            const getVal = id => (document.getElementById(id)?.value || '').trim();
+            batchDriveState.config.sheetUrl = getVal('batch-sheet-url');
+            batchDriveState.config.sheetTab = getVal('batch-sheet-tab');
+            batchDriveState.config.driveUrl = getVal('batch-drive-url');
+            batchDriveState.config.gasUrl = getVal('batch-drive-gas-url');
+            batchDriveState.config.apiKey = getVal('batch-drive-api-key');
+            try {
+                localStorage.setItem(LS_BATCH_DRIVE_CFG, JSON.stringify(batchDriveState.config));
+            } catch (_) {}
+            if (!silent) showToast('Đã lưu cấu hình kết nối Google Sheets & Drive!', 'success');
+        }
+
+        function toggleBatchDriveConfigBox(force) {
+            const box = document.getElementById('batch-drive-config-box');
+            if (!box) return;
+            if (typeof force === 'boolean') box.classList.toggle('hidden', !force);
+            else box.classList.toggle('hidden');
+        }
+
+        function copyBatchDriveAppsScript() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(BATCH_DRIVE_APPS_SCRIPT_CODE)
+                    .then(() => showToast('Đã copy đoạn mã Google Apps Script! Hãy dán vào script.google.com và triển khai Web App.', 'success'))
+                    .catch(() => showToast('Không thể tự động copy, vui lòng thử lại.', 'warning'));
+            } else {
+                showToast('Trình duyệt không hỗ trợ copy tự động.', 'warning');
+            }
+        }
+
+        function setBatchConnectStatus(msg, tone = 'info') {
+            const el = document.getElementById('batch-connect-status');
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); return; }
+            const cls = tone === 'error'
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : tone === 'warning'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : tone === 'success'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-blue-50 text-blue-800 border-blue-200';
+            el.className = 'rounded-xl px-4 py-3 text-xs font-medium border ' + cls;
+            el.innerHTML = msg;
+            el.classList.remove('hidden');
+        }
+
+        function normalizeMatchKey(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'd')
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function extractDriveFileId(urlOrId) {
+            const s = String(urlOrId || '').trim();
+            if (!s) return '';
+            let m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+            if (m) return m[1];
+            m = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+            if (m) return m[1];
+            m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+            if (m) return m[1];
+            return '';
+        }
+
+        function extractDriveFolderId(urlOrId) {
+            const s = String(urlOrId || '').trim();
+            if (!s) return '';
+            let m = s.match(/\/folders\/([a-zA-Z0-9_-]{10,})/);
+            if (m) return m[1];
+            m = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+            if (m) return m[1];
+            if (/^[a-zA-Z0-9_-]{15,}$/.test(s)) return s;
+            return '';
+        }
+
+        function buildDriveImageUrl(fileId) {
+            return `https://lh3.googleusercontent.com/d/${fileId}=w600`;
+        }
+
+        function parseCsvTextToRows(csvText) {
+            const rows = [];
+            let row = [];
+            let cur = '';
+            let inQuotes = false;
+            const text = String(csvText || '').replace(/^\uFEFF/, '');
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { cur += '"'; i++; }
+                    else if (ch === '"') { inQuotes = false; }
+                    else { cur += ch; }
+                } else {
+                    if (ch === '"') { inQuotes = true; }
+                    else if (ch === ',') { row.push(cur); cur = ''; }
+                    else if (ch === '\r' && next === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; i++; }
+                    else if (ch === '\n' || ch === '\r') { row.push(cur); rows.push(row); row = []; cur = ''; }
+                    else { cur += ch; }
+                }
+            }
+            if (cur.length > 0 || row.length > 0) { row.push(cur); rows.push(row); }
+            return rows.filter(r => r.some(c => String(c || '').trim() !== ''));
+        }
+
+        function mapRawRowsToBatchStudents(rows) {
+            if (!rows || rows.length < 2) return [];
+            // Tìm dòng tiêu đề trong 10 dòng đầu
+            let headerIdx = 0;
+            let bestScore = -1;
+            const headerKeywords = ['mssv', 'msv', 'masv', 'mahs', 'masinhvien', 'mahocsinh', 'hoten', 'hovaten', 'ngaysinh', 'lop', 'nganh'];
+            for (let i = 0; i < Math.min(rows.length, 10); i++) {
+                const normCells = rows[i].map(c => normalizeMatchKey(c));
+                const score = normCells.reduce((acc, c) => acc + (headerKeywords.some(k => c.includes(k)) ? 1 : 0), 0);
+                if (score > bestScore) { bestScore = score; headerIdx = i; }
+            }
+
+            const headers = rows[headerIdx].map(c => normalizeMatchKey(c));
+            const findCol = (patterns) => {
+                for (const pat of patterns) {
+                    const idx = headers.findIndex(h => h === pat || h.includes(pat));
+                    if (idx !== -1) return idx;
+                }
+                return -1;
+            };
+
+            const colMsv = findCol(['mssv', 'msv', 'masinhvien', 'masv', 'mahocsinh', 'mahs', 'sothe']);
+            const colFull = findCol(['hovaten', 'hoten', 'tenhocsinh', 'tensinhvien']);
+            const colHoDem = findCol(['hodem', 'holot', 'ho']);
+            const colTen = findCol(['ten']);
+            const colDob = findCol(['ngaysinh', 'dob', 'namsinh']);
+            const colNganh = findCol(['nganhhoc', 'nganh', 'lop', 'tenlop', 'chuyennganh']);
+            const colTruong = findCol(['truongkhoa', 'truong', 'donvi', 'vien', 'khoavien']);
+            const colKhoa = findCol(['khoahoc', 'khoa', 'nienkhoa']);
+            const colMaAnh = findCol(['maanh', 'tenfileanh', 'fileanh', 'tenanh', 'soanh']);
+            const colLinkAnh = findCol(['linkanh', 'urlanh', 'duongdananh', 'anhdrive', 'anh']);
+
+            const list = [];
+            for (let r = headerIdx + 1; r < rows.length; r++) {
+                const cells = rows[r];
+                if (!cells || !cells.some(c => String(c || '').trim() !== '')) continue;
+                const get = (idx) => (idx >= 0 && idx < cells.length) ? String(cells[idx] ?? '').trim() : '';
+
+                let hoTen = get(colFull);
+                if (!hoTen && (colHoDem >= 0 || colTen >= 0)) {
+                    hoTen = `${get(colHoDem)} ${get(colTen)}`.trim();
+                }
+                const msv = get(colMsv);
+                if (!hoTen && !msv) continue;
+
+                const khoaRaw = get(colKhoa).replace(/^Khóa\s*/i, '').trim() || '67 (2026-2030)';
+                const validity = (typeof deriveValidityFromKhoa === 'function')
+                    ? deriveValidityFromKhoa(khoaRaw)
+                    : { from: '2026', to: '2030' };
+                const truongRaw = get(colTruong);
+                const rawLink = get(colLinkAnh);
+                let photoUrlInSheet = '';
+                if (rawLink) {
+                    const fid = extractDriveFileId(rawLink);
+                    if (fid) photoUrlInSheet = buildDriveImageUrl(fid);
+                    else if (/^https?:\/\//i.test(rawLink)) photoUrlInSheet = rawLink;
+                }
+
+                list.push({
+                    id: 'BATCH_' + Date.now() + '_' + r,
+                    hoTen: hoTen.toUpperCase(),
+                    ngaySinh: get(colDob),
+                    msv: msv,
+                    nganh: get(colNganh),
+                    truongCon: truongRaw ? truongRaw.toUpperCase() : 'TRƯỜNG ĐẠI HỌC VINH',
+                    khoa: khoaRaw,
+                    validFrom: validity.from,
+                    validTo: validity.to,
+                    soThe: '',
+                    maAnh: get(colMaAnh),
+                    photoUrlInSheet: photoUrlInSheet,
+                    photoDataUrl: photoUrlInSheet || '',
+                    matchReason: photoUrlInSheet ? 'Link ảnh trong Trang tính' : '',
+                    photoPosY: 20,
+                    photoZoom: 100,
+                    selected: true
+                });
+            }
+            return list;
+        }
+
+        async function fetchBatchStudentsFromGoogleSheet(sheetUrl, sheetTab) {
+            const idMatch = sheetUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            if (!idMatch) throw new Error('Link Google Trang tính không hợp lệ (cần chứa /spreadsheets/d/...).');
+            const sheetId = idMatch[1];
+
+            // 1. Thử tải CSV qua gviz (nhanh, nhẹ, hỗ trợ chọn tên tab)
+            const tabQuery = sheetTab ? `&sheet=${encodeURIComponent(sheetTab)}` : '';
+            const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${tabQuery}`;
+            try {
+                const resp = await fetch(csvUrl);
+                if (resp.ok) {
+                    const txt = await resp.text();
+                    if (txt && !txt.trim().startsWith('<!DOCTYPE') && !txt.trim().startsWith('<html')) {
+                        const rows = parseCsvTextToRows(txt);
+                        const mapped = mapRawRowsToBatchStudents(rows);
+                        if (mapped.length > 0) return mapped;
+                    }
+                }
+            } catch (_) {}
+
+            // 2. Fallback tải XLSX nếu gviz bị chặn
+            const xlsxUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx`;
+            const resp2 = await fetch(xlsxUrl);
+            if (!resp2.ok) {
+                throw new Error('Không thể tải Google Trang tính. Hãy kiểm tra quyền chia sẻ "Bất kỳ ai có đường liên kết đều có thể xem".');
+            }
+            const buf = await resp2.arrayBuffer();
+            const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
+            const targetSheetName = (sheetTab && wb.SheetNames.includes(sheetTab))
+                ? sheetTab
+                : (typeof findBestSheetName === 'function' ? findBestSheetName(wb) : wb.SheetNames[0]);
+            const rows2 = XLSX.utils.sheet_to_json(wb.Sheets[targetSheetName], { header: 1, defval: '' });
+            return mapRawRowsToBatchStudents(rows2);
+        }
+
+        function registerPhotoEntry(name, url, source) {
+            const baseName = String(name || '').replace(/\.[^/.]+$/, '');
+            const normName = normalizeMatchKey(baseName);
+            const digits = (baseName.match(/\d{4,}/g) || []);
+            return { name, baseName, normName, digits, url, source };
+        }
+
+        async function fetchPhotosFromDriveFolder(folderUrl) {
+            const folderId = extractDriveFolderId(folderUrl);
+            if (!folderId) throw new Error('Link thư mục Google Drive không hợp lệ (cần chứa /folders/...).');
+
+            const gasUrl = batchDriveState.config.gasUrl;
+            const apiKey = batchDriveState.config.apiKey;
+
+            // Cách 1: Apps Script Web App
+            if (gasUrl) {
+                const sep = gasUrl.includes('?') ? '&' : '?';
+                const resp = await fetch(`${gasUrl}${sep}folderId=${encodeURIComponent(folderId)}`);
+                if (!resp.ok) throw new Error('Không thể gọi Google Apps Script Web App.');
+                const data = await resp.json();
+                if (!data || !data.ok) throw new Error(data?.error || 'Apps Script trả về lỗi khi đọc thư mục Drive.');
+                return (data.files || []).map(f => registerPhotoEntry(f.name, buildDriveImageUrl(f.id), 'drive-gas'));
+            }
+
+            // Cách 2: Google Drive API v3 trực tiếp (CORS mở hoàn toàn trên googleapis.com)
+            if (apiKey) {
+                const allFiles = [];
+                let pageToken = '';
+                do {
+                    const q = encodeURIComponent(`'${folderId}' in parents and trashed = false and mimeType contains 'image/'`);
+                    const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=nextPageToken,files(id,name,mimeType)&pageSize=1000&key=${encodeURIComponent(apiKey)}${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+                    const resp = await fetch(url);
+                    if (!resp.ok) throw new Error('Google Drive API Key không hợp lệ hoặc thư mục chưa bật chia sẻ công khai.');
+                    const data = await resp.json();
+                    (data.files || []).forEach(f => allFiles.push(registerPhotoEntry(f.name, buildDriveImageUrl(f.id), 'drive-api')));
+                    pageToken = data.nextPageToken || '';
+                } while (pageToken);
+                return allFiles;
+            }
+
+            // Nếu chưa cấu hình cả Apps Script lẫn API Key
+            return null;
+        }
+
+        function rematchBatchDrivePhotos(silent = false) {
+            const photos = batchDriveState.photos || [];
+            const byNorm = new Map();
+            photos.forEach(p => { if (p.normName && !byNorm.has(p.normName)) byNorm.set(p.normName, p); });
+
+            let matchedCount = 0;
+            batchDriveState.students.forEach(stu => {
+                // Nếu đã gán ảnh thủ công thì giữ nguyên
+                if (stu.matchReason === 'Gán thủ công' && stu.photoDataUrl) {
+                    matchedCount++;
+                    return;
+                }
+                let hit = null;
+                let reason = '';
+
+                const maAnhNorm = normalizeMatchKey(stu.maAnh);
+                const msvNorm = normalizeMatchKey(stu.msv);
+                const nameNorm = normalizeMatchKey(stu.hoTen);
+
+                // 1. Khớp chính xác theo Mã ảnh
+                if (!hit && maAnhNorm && byNorm.has(maAnhNorm)) {
+                    hit = byNorm.get(maAnhNorm);
+                    reason = 'Khớp Mã ảnh';
+                }
+                // 2. Khớp chính xác theo MSSV / Mã HS
+                if (!hit && msvNorm && byNorm.has(msvNorm)) {
+                    hit = byNorm.get(msvNorm);
+                    reason = 'Khớp MSSV';
+                }
+                // 3. Tên file ảnh chứa MSSV / Mã ảnh (VD: 225748020110001_NguyenVanA.jpg)
+                if (!hit && (msvNorm.length >= 4 || maAnhNorm.length >= 4)) {
+                    hit = photos.find(p =>
+                        (msvNorm.length >= 4 && (p.normName.includes(msvNorm) || p.digits.includes(msvNorm))) ||
+                        (maAnhNorm.length >= 4 && (p.normName.includes(maAnhNorm) || p.digits.includes(maAnhNorm)))
+                    );
+                    if (hit) reason = 'Khớp mã trong tên file';
+                }
+                // 4. Khớp chính xác theo Họ và tên không dấu
+                if (!hit && nameNorm.length >= 5) {
+                    hit = byNorm.get(nameNorm) || photos.find(p => p.normName.includes(nameNorm));
+                    if (hit) reason = 'Khớp Họ tên';
+                }
+
+                if (hit) {
+                    stu.photoDataUrl = hit.url;
+                    stu.matchReason = reason + ` (${hit.name})`;
+                    matchedCount++;
+                } else if (stu.photoUrlInSheet) {
+                    stu.photoDataUrl = stu.photoUrlInSheet;
+                    stu.matchReason = 'Link ảnh trong Trang tính';
+                    matchedCount++;
+                } else {
+                    stu.photoDataUrl = '';
+                    stu.matchReason = '';
+                }
+            });
+
+            renderBatchDriveTable();
+            if (!silent) {
+                showToast(`Đã tự động ghép ảnh khớp ${matchedCount}/${batchDriveState.students.length} sinh viên!`, matchedCount > 0 ? 'success' : 'warning');
+            }
+        }
+
+        async function runBatchSheetDriveConnect() {
+            saveBatchDriveConfig(true);
+            const sheetUrl = batchDriveState.config.sheetUrl;
+            const sheetTab = batchDriveState.config.sheetTab;
+            const driveUrl = batchDriveState.config.driveUrl;
+
+            if (!sheetUrl && batchDriveState.students.length === 0) {
+                setBatchConnectStatus('Vui lòng dán <b>Link Google Trang tính</b> (hoặc nạp file Excel/CSV) trước khi kết nối.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btn-batch-connect');
+            if (btn) btn.disabled = true;
+            setBatchConnectStatus('<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Đang nạp danh sách từ Google Trang tính và quét ảnh từ Google Drive...', 'info');
+
+            try {
+                if (sheetUrl) {
+                    const loadedStudents = await fetchBatchStudentsFromGoogleSheet(sheetUrl, sheetTab);
+                    if (!loadedStudents.length) {
+                        throw new Error('Không tìm thấy dòng sinh viên hợp lệ nào trong Trang tính (cần có cột Họ tên hoặc MSSV).');
+                    }
+                    batchDriveState.students = loadedStudents;
+                }
+
+                let driveNotice = '';
+                if (driveUrl) {
+                    const drivePhotos = await fetchPhotosFromDriveFolder(driveUrl);
+                    if (drivePhotos === null) {
+                        toggleBatchDriveConfigBox(true);
+                        driveNotice = ' <br><span class="text-amber-800">Lưu ý: Trình duyệt cần <b>Link Apps Script (1 chạm)</b> hoặc <b>Google Drive API Key</b> (ở khung cấu hình bên dưới) để liệt kê file trong thư mục Drive — hoặc bạn bấm <b>Chọn thư mục ảnh trên máy</b> để ghép ngay.</span>';
+                    } else {
+                        batchDriveState.photos = drivePhotos;
+                    }
+                }
+
+                rematchBatchDrivePhotos(true);
+                const matched = batchDriveState.students.filter(s => !!s.photoDataUrl).length;
+                setBatchConnectStatus(
+                    `Đã nạp <b>${batchDriveState.students.length} sinh viên</b> và <b>${batchDriveState.photos.length} ảnh</b> — tự động ghép khớp <b>${matched}/${batchDriveState.students.length}</b> thẻ.${driveNotice}`,
+                    driveNotice ? 'warning' : 'success'
+                );
+            } catch (err) {
+                setBatchConnectStatus(err && err.message ? err.message : 'Có lỗi khi kết nối dữ liệu.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function handleBatchLocalSheetFile(ev) {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    let rows = [];
+                    if (file.name.toLowerCase().endsWith('.csv')) {
+                        rows = parseCsvTextToRows(new TextDecoder('utf-8').decode(new Uint8Array(e.target.result)));
+                    } else {
+                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', raw: false });
+                        const best = (typeof findBestSheetName === 'function') ? findBestSheetName(wb) : wb.SheetNames[0];
+                        rows = XLSX.utils.sheet_to_json(wb.Sheets[best], { header: 1, defval: '' });
+                    }
+                    const mapped = mapRawRowsToBatchStudents(rows);
+                    if (!mapped.length) {
+                        showToast('Không tìm thấy dữ liệu sinh viên hợp lệ trong file!', 'warning');
+                        return;
+                    }
+                    batchDriveState.students = mapped;
+                    rematchBatchDrivePhotos(true);
+                    setBatchConnectStatus(`Đã nạp <b>${mapped.length} sinh viên</b> từ file <b>${file.name}</b>.`, 'success');
+                } catch (err) {
+                    showToast('Lỗi đọc file Excel/CSV: ' + (err?.message || ''), 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            ev.target.value = '';
+        }
+
+        function handleBatchLocalPhotoFolder(ev) {
+            const files = Array.from(ev.target.files || []).filter(f => f.type.startsWith('image/') || /\.(jpg|jpeg|png|webp)$/i.test(f.name));
+            if (!files.length) {
+                showToast('Không tìm thấy file ảnh nào trong thư mục đã chọn!', 'warning');
+                return;
+            }
+            const loaded = files.map(f => registerPhotoEntry(f.name, URL.createObjectURL(f), 'local-folder'));
+            batchDriveState.photos = loaded;
+            rematchBatchDrivePhotos(true);
+            const matched = batchDriveState.students.filter(s => !!s.photoDataUrl).length;
+            setBatchConnectStatus(
+                `Đã nạp <b>${loaded.length} ảnh</b> từ thư mục máy tính/Drive Desktop — tự động ghép khớp <b>${matched}/${batchDriveState.students.length}</b> sinh viên.`,
+                'success'
+            );
+            ev.target.value = '';
+        }
+
+        function assignManualPhotoToBatchRow(studentId, inputEl) {
+            const file = inputEl.files?.[0];
+            if (!file) return;
+            const stu = batchDriveState.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                stu.photoDataUrl = e.target.result;
+                stu.matchReason = 'Gán thủ công';
+                renderBatchDriveTable();
+                showToast(`Đã gán ảnh cho ${stu.hoTen}`, 'success');
+            };
+            reader.readAsDataURL(file);
+            inputEl.value = '';
+        }
+
+        function toggleBatchSelectAll(checked) {
+            batchDriveState.students.forEach(s => { s.selected = !!checked; });
+            renderBatchDriveTable();
+        }
+
+        function toggleBatchRowSelect(studentId, checked) {
+            const stu = batchDriveState.students.find(s => s.id === studentId);
+            if (stu) stu.selected = !!checked;
+        }
+
+        function onBatchTemplateChange() {
+            renderBatchDriveTable();
+        }
+
+        function renderBatchDriveTable() {
+            const tbody = document.getElementById('batch-drive-tbody');
+            const total = batchDriveState.students.length;
+            const matched = batchDriveState.students.filter(s => !!s.photoDataUrl).length;
+            const missing = total - matched;
+
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+            setTxt('batch-kpi-total', total);
+            setTxt('batch-kpi-photos', batchDriveState.photos.length);
+            setTxt('batch-kpi-matched', matched);
+            setTxt('batch-kpi-missing', missing);
+            setTxt('badge-batch-count', total);
+
+            if (!tbody) return;
+            if (!total) {
+                tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-10 text-center text-slate-400">Chưa có dữ liệu. Hãy dán link Google Trang tính và link Thư mục ảnh Google Drive rồi bấm <b>Kết nối &amp; Ghép ảnh</b>.</td></tr>';
+                return;
+            }
+
+            const filterStatus = document.getElementById('batch-filter-status')?.value || 'all';
+            const q = normalizeMatchKey(document.getElementById('batch-search-input')?.value || '');
+
+            const filtered = batchDriveState.students.filter(s => {
+                if (filterStatus === 'matched' && !s.photoDataUrl) return false;
+                if (filterStatus === 'missing' && !!s.photoDataUrl) return false;
+                if (q) {
+                    const hay = normalizeMatchKey(`${s.hoTen} ${s.msv} ${s.nganh} ${s.khoa}`);
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Không có sinh viên nào khớp bộ lọc hiện tại.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((s, idx) => {
+                const thumbHtml = s.photoDataUrl
+                    ? `<img src="${s.photoDataUrl}" alt="Ảnh" class="w-10 h-13 object-cover rounded border border-slate-200 mx-auto bg-slate-100" style="width:36px;height:48px;" onerror="this.style.display='none'">`
+                    : `<div class="mx-auto rounded border border-dashed border-amber-300 bg-amber-50 text-amber-500 flex items-center justify-center" style="width:36px;height:48px;"><i class="fa-solid fa-user-slash text-xs"></i></div>`;
+
+                const statusBadge = s.photoDataUrl
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold"><i class="fa-solid fa-check"></i> ${escapeHtml(s.matchReason || 'Đã khớp ảnh')}</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Chưa có ảnh</span>`;
+
+                return `<tr class="hover:bg-slate-50/80">
+                    <td class="px-3 py-2 text-center"><input type="checkbox" ${s.selected ? 'checked' : ''} onchange="toggleBatchRowSelect('${s.id}', this.checked)" class="accent-blue-700 rounded"></td>
+                    <td class="px-2 py-2 text-center text-slate-500 font-semibold">${idx + 1}</td>
+                    <td class="px-3 py-1.5 text-center">${thumbHtml}</td>
+                    <td class="px-3 py-2 font-bold text-slate-900">${escapeHtml(s.hoTen)}</td>
+                    <td class="px-3 py-2 font-mono font-semibold text-blue-800">${escapeHtml(s.msv)}</td>
+                    <td class="px-3 py-2 text-slate-600">${escapeHtml(s.ngaySinh)}</td>
+                    <td class="px-3 py-2 text-slate-700">${escapeHtml(s.nganh)}</td>
+                    <td class="px-3 py-2 text-slate-600">${escapeHtml(s.khoa)}</td>
+                    <td class="px-3 py-2">${statusBadge}</td>
+                    <td class="px-3 py-2 text-center">
+                        <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-bold transition">
+                            <i class="fa-solid fa-camera"></i><span>Chọn</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="assignManualPhotoToBatchRow('${s.id}', this)">
+                        </label>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function getBatchSelectedCardsForPrint() {
+            let list = batchDriveState.students.filter(s => s.selected);
+            if (!list.length) list = batchDriveState.students;
+            if (!list.length) {
+                showToast('Chưa có sinh viên nào để in đồng loạt!', 'warning');
+                return [];
+            }
+            const orientation = document.getElementById('batch-card-orientation')?.value || 'horizontal';
+            const showCrop = Boolean(document.getElementById('batch-show-crop')?.checked);
+            return list.map(s => Object.assign({}, s, {
+                orientation: orientation,
+                showChip: false,
+                showNfc: false,
+                showDob: false,
+                showCardNo: false,
+                showBarcode: true,
+                showCrop: showCrop
+            }));
+        }
+
+        function printBatchDriveCards() {
+            const list = getBatchSelectedCardsForPrint();
+            if (!list.length) return;
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = `<div class="print-sheet-grid">${list.map(s => buildCardHtml(s, false)).join('')}</div>`;
+            triggerPrintMode('cards');
+        }
+
+        function openBatchPrintTab() {
+            const list = getBatchSelectedCardsForPrint();
+            if (!list.length) return;
+            const win = window.open('', '_blank');
+            if (!win) {
+                showToast('Trình duyệt đã chặn cửa sổ bật lên. Hãy cho phép pop-up hoặc dùng nút In đồng loạt ngay!', 'warning');
+                return;
+            }
+            const cardsMarkup = list.map(s => buildCardHtml(s, false)).join('');
+            const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]')).map(el => el.outerHTML).join('\n');
+            win.document.open();
+            win.document.write(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>In đồng loạt ${list.length} thẻ sinh viên - ĐH Vinh</title>
+${styleTags}
+<style>
+  body { background: #e2e8f0; margin: 0; padding: 16px; }
+  .batch-bar { position: sticky; top: 0; z-index: 50; background: #0f294a; color: #fff; padding: 10px 16px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+  .batch-bar button { background: #10b981; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  .print-sheet-grid { display: flex; flex-wrap: wrap; gap: 6mm; justify-content: center; background: #fff; padding: 10mm; border-radius: 10px; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; }
+    .batch-bar { display: none !important; }
+    .print-sheet-grid { padding: 0 !important; border-radius: 0 !important; }
+    @page { size: A4 portrait; margin: 6mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="batch-bar">
+    <div><b>In đồng loạt ${list.length} thẻ sinh viên</b> — Kiểm tra ảnh thẻ hiển thị đầy đủ rồi bấm In</div>
+    <button onclick="window.print()">In ngay (Ctrl + P)</button>
+  </div>
+  <div class="print-sheet-grid">${cardsMarkup}</div>
 </body>
+</html>`);
+            win.document.close();
+        }
+
+        function pushBatchDriveToPrintList() {
+            const list = getBatchSelectedCardsForPrint();
+            if (!list.length) return;
+            const existingMsvs = new Set(state.students.map(s => String(s.msv || '').trim()).filter(Boolean));
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const dateStamp = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+            let added = 0;
+            let updated = 0;
+
+            list.forEach((s, idx) => {
+                const exist = state.students.find(x => x.msv && x.msv === s.msv);
+                if (exist) {
+                    if (s.photoDataUrl) exist.photoDataUrl = s.photoDataUrl;
+                    exist.orientation = s.orientation;
+                    updated++;
+                } else {
+                    existingMsvs.add(s.msv);
+                    state.students.unshift({
+                        id: 'SV_' + Date.now() + '_' + idx,
+                        orientation: s.orientation,
+                        hoTen: s.hoTen,
+                        ngaySinh: s.ngaySinh,
+                        msv: s.msv,
+                        khoa: s.khoa,
+                        nganh: s.nganh,
+                        truongCon: s.truongCon,
+                        validFrom: s.validFrom,
+                        validTo: s.validTo,
+                        soThe: s.soThe || '',
+                        photoDataUrl: s.photoDataUrl || '',
+                        photoPosY: 20,
+                        photoZoom: 100,
+                        trangThai: 'Chờ in',
+                        ngayTao: dateStamp,
+                        syncStatus: state.gs?.url ? 'pending' : 'local'
+                    });
+                    added++;
+                }
+            });
+
+            if (typeof saveStudents === 'function') saveStudents();
+            if (typeof renderStudentList === 'function') renderStudentList();
+            if (typeof renderStats === 'function') renderStats();
+            if (typeof syncUnifiedCounters === 'function') syncUnifiedCounters();
+            showToast(`Đã đẩy sang Danh sách in: thêm mới ${added}, cập nhật ảnh ${updated} thẻ!`, 'success');
+        }
+
+        function loadBatchDemoSample() {
+            // Lấy nhanh 8 sinh viên đầu tiên từ CSDL hiện có (hoặc mẫu chuẩn ĐH Vinh) để thử giao diện ghép ảnh & in đồng loạt
+            const baseList = (typeof studentListCache !== 'undefined' && Array.isArray(studentListCache) && studentListCache.length > 0)
+                ? studentListCache.slice(0, 8).map((stu, i) => ({
+                    id: 'DEMO_' + Date.now() + '_' + i,
+                    hoTen: (stu.hoTen || '').toUpperCase(),
+                    ngaySinh: stu.ngaySinh || '',
+                    msv: stu.mssv || '',
+                    nganh: stu.nganhHoc || '',
+                    truongCon: (stu.truongKhoa || 'TRƯỜNG ĐẠI HỌC VINH').toUpperCase(),
+                    khoa: stu.khoaHoc || '67 (2026-2030)',
+                    validFrom: '2026',
+                    validTo: '2030',
+                    soThe: '',
+                    maAnh: stu.mssv || '',
+                    photoUrlInSheet: '',
+                    photoDataUrl: '',
+                    matchReason: '',
+                    photoPosY: 20,
+                    photoZoom: 100,
+                    selected: true
+                }))
+                : [
+                    { id: 'DEMO_1', hoTen: 'NGUYỄN VĂN AN', ngaySinh: '12/05/2008', msv: '265748020110001', nganh: 'Công nghệ thông tin', truongCon: 'TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ', khoa: '67 (2026-2030)', validFrom: '2026', validTo: '2030', soThe: '', maAnh: '265748020110001', photoUrlInSheet: '', photoDataUrl: '', matchReason: '', photoPosY: 20, photoZoom: 100, selected: true },
+                    { id: 'DEMO_2', hoTen: 'TRẦN THỊ BÌNH', ngaySinh: '20/08/2008', msv: '265748020110002', nganh: 'Sư phạm Toán học', truongCon: 'TRƯỜNG SƯ PHẠM', khoa: '67 (2026-2030)', validFrom: '2026', validTo: '2030', soThe: '', maAnh: '265748020110002', photoUrlInSheet: '', photoDataUrl: '', matchReason: '', photoPosY: 20, photoZoom: 100, selected: true }
+                ];
+            batchDriveState.students = baseList;
+            rematchBatchDrivePhotos(true);
+            setBatchConnectStatus(`Đã nạp thử <b>${baseList.length} hồ sơ mẫu</b>. Bạn có thể chọn thư mục ảnh hoặc dán link Google Sheets thật để thay thế.`, 'info');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBatchDriveConfig();
+        });
+
+
+
+        // ==================== CẮT ẢNH THEO TẤM & LƯU VÀO THƯ MỤC DRIVE LIÊN KẾT ====================
+        const batchCropper = {
+            imgObj: null,
+            naturalW: 0,
+            naturalH: 0,
+            scale: 1,
+            box: { x: 40, y: 40, w: 180, h: 240 }, // tọa độ theo pixel ảnh gốc
+            dragging: null,
+            selectedKey: null,   // id hoặc msv của SV đang chọn
+            selectedRecord: null
+        };
+
+        function openBatchSheetCropper() {
+            switchTab('crop');
+        }
+
+        function closeBatchSheetCropper() {
+            switchTab('batch');
+        }
+
+        function getBatchCropSourceList() {
+            const mode = document.getElementById('batch-crop-source-select')?.value || 'batch';
+            if (mode === 'batch') {
+                return batchDriveState.students.map(s => ({
+                    key: s.id,
+                    source: 'batch',
+                    hoTen: s.hoTen || '',
+                    msv: s.msv || '',
+                    maAnh: s.maAnh || s.msv || '',
+                    nganh: s.nganh || '',
+                    khoa: s.khoa || '',
+                    photoDataUrl: s.photoDataUrl || '',
+                    ref: s
+                }));
+            }
+            if (mode === 'session') {
+                const validRows = (typeof sessionRows !== 'undefined' && Array.isArray(sessionRows))
+                    ? sessionRows.filter(r => r.status === 'VALID' && r.merged)
+                    : [];
+                return validRows.map((r, idx) => {
+                    const s = r.merged;
+                    return {
+                        key: 'SES_' + (s.mssv || idx),
+                        source: 'session',
+                        hoTen: (s.hoTen || '').toUpperCase(),
+                        msv: s.mssv || '',
+                        maAnh: s.maAnh || s.mssv || '',
+                        nganh: s.nganh || '',
+                        khoa: s.khoaHoc || s.khoa || '',
+                        photoDataUrl: (batchDriveState.students.find(b => b.msv && b.msv === s.mssv)?.photoDataUrl) || '',
+                        ref: s
+                    };
+                });
+            }
+            if (mode === 'chuyen') {
+                const chList = (typeof chuyenStudentList !== 'undefined' && Array.isArray(chuyenStudentList)) ? chuyenStudentList : [];
+                return chList.map((c, idx) => ({
+                    key: 'CH_' + (c.mhs || idx),
+                    source: 'chuyen',
+                    hoTen: (c.hoTen || '').toUpperCase(),
+                    msv: c.mhs || '',
+                    maAnh: c.mhs || '',
+                    nganh: c.lopChuyen || c.lopHanhChinh || '',
+                    khoa: c.khoaHoc || '',
+                    photoDataUrl: (batchDriveState.students.find(b => b.msv && b.msv === c.mhs)?.photoDataUrl) || '',
+                    ref: c
+                }));
+            }
+            const dbList = (typeof studentListCache !== 'undefined' && Array.isArray(studentListCache)) ? studentListCache : [];
+            return dbList.map((s, idx) => ({
+                key: 'DB_' + (s.mssv || idx),
+                source: 'db',
+                hoTen: (s.hoTen || '').toUpperCase(),
+                msv: s.mssv || '',
+                maAnh: s.maAnh || s.mssv || '',
+                nganh: s.nganh || s.nganhHoc || '',
+                khoa: s.khoaHoc || s.khoa || '',
+                photoDataUrl: (batchDriveState.students.find(b => b.msv && b.msv === s.mssv)?.photoDataUrl) || '',
+                ref: s
+            }));
+        }
+
+        function buildCroppedFilenameForStudent(rec) {
+            if (!rec) return '';
+            const rule = document.getElementById('batch-crop-name-rule')?.value || 'msv';
+            const clean = (str) => String(str || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+            let base = '';
+            if (rule === 'maAnh') base = clean(rec.maAnh || rec.msv || rec.hoTen);
+            else if (rule === 'msv_name') base = clean(`${rec.msv}_${rec.hoTen}`);
+            else if (rule === 'name') base = clean(rec.hoTen || rec.msv);
+            else base = clean(rec.msv || rec.maAnh || rec.hoTen);
+            if (!base) base = 'anh_the_' + Date.now();
+            return base + '.jpg';
+        }
+
+        function refreshBatchCropTargetFilename() {
+            const inp = document.getElementById('batch-crop-filename-input');
+            if (inp && batchCropper.selectedRecord) {
+                inp.value = buildCroppedFilenameForStudent(batchCropper.selectedRecord);
+            }
+        }
+
+        function selectBatchCropStudent(key) {
+            const all = getBatchCropSourceList();
+            const found = all.find(x => x.key === key);
+            if (!found) return;
+            batchCropper.selectedKey = found.key;
+            batchCropper.selectedRecord = found;
+
+            const nameEl = document.getElementById('batch-crop-selected-name');
+            const metaEl = document.getElementById('batch-crop-selected-meta');
+            const fileEl = document.getElementById('batch-crop-filename-input');
+            if (nameEl) nameEl.textContent = found.hoTen || '(Không tên)';
+            if (metaEl) metaEl.textContent = `${found.msv || '—'} • ${found.nganh || found.khoa || ''}`;
+            if (fileEl) fileEl.value = buildCroppedFilenameForStudent(found);
+
+            renderBatchCropStudentList();
+        }
+
+        function autoSelectFirstBatchCropStudent() {
+            const all = getBatchCropSourceList();
+            if (!all.length) return;
+            const firstMissing = all.find(x => !x.photoDataUrl) || all[0];
+            selectBatchCropStudent(firstMissing.key);
+        }
+
+        function renderBatchCropStudentList() {
+            const container = document.getElementById('batch-crop-student-list');
+            const countEl = document.getElementById('batch-crop-list-count');
+            const all = getBatchCropSourceList();
+            if (countEl) countEl.textContent = String(all.length);
+            if (!container) return;
+
+            const filter = document.getElementById('batch-crop-filter')?.value || 'missing';
+            const q = normalizeMatchKey(document.getElementById('batch-crop-search')?.value || '');
+
+            const filtered = all.filter(item => {
+                if (filter === 'missing' && item.photoDataUrl) return false;
+                if (q) {
+                    const hay = normalizeMatchKey(`${item.hoTen} ${item.msv} ${item.maAnh} ${item.nganh}`);
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">
+                    ${all.length === 0
+                        ? 'Chưa có danh sách. Hãy nạp Google Trang tính hoặc chuyển sang nguồn <b>CSDL Hồ sơ</b>.'
+                        : 'Tất cả sinh viên trong bộ lọc này đã có ảnh!'}
+                </div>`;
+                return;
+            }
+
+            // Giới hạn hiển thị 120 dòng để cuộn mượt
+            const slice = filtered.slice(0, 120);
+            container.innerHTML = slice.map(item => {
+                const isSel = item.key === batchCropper.selectedKey;
+                const rowCls = isSel
+                    ? 'bg-blue-50 border-l-4 border-l-blue-600'
+                    : 'hover:bg-slate-50 border-l-4 border-l-transparent';
+                const thumb = item.photoDataUrl
+                    ? `<img src="${item.photoDataUrl}" alt="" class="w-8 h-10 object-cover rounded border border-emerald-300 shrink-0">`
+                    : `<div class="w-8 h-10 rounded border border-dashed border-slate-300 bg-slate-100 text-slate-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-user text-[11px]"></i></div>`;
+                const dot = item.photoDataUrl
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">Đã có</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-bold shrink-0">Chưa có</span>`;
+
+                return `<button type="button" onclick="selectBatchCropStudent('${item.key.replace(/'/g, "\\'")}')"
+                    class="w-full px-3 py-2 text-left flex items-center gap-2.5 transition ${rowCls}">
+                    ${thumb}
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.hoTen)}</div>
+                        <div class="text-[11px] font-mono text-blue-700 truncate">${escapeHtml(item.msv)}${item.nganh ? ' • ' + escapeHtml(item.nganh) : ''}</div>
+                    </div>
+                    ${dot}
+                </button>`;
+            }).join('');
+        }
+
+        function handleBatchCropSheetUpload(ev) {
+            const file = ev.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    batchCropper.imgObj = img;
+                    batchCropper.naturalW = img.naturalWidth;
+                    batchCropper.naturalH = img.naturalHeight;
+
+                    const imgEl = document.getElementById('batch-crop-img');
+                    if (imgEl) imgEl.src = e.target.result;
+                    document.getElementById('batch-crop-empty')?.classList.add('hidden');
+                    document.getElementById('batch-crop-stage')?.classList.remove('hidden');
+
+                    const metaEl = document.getElementById('batch-crop-file-meta');
+                    if (metaEl) metaEl.textContent = `${file.name} • ${img.naturalWidth} × ${img.naturalHeight} px`;
+
+                    // Khởi tạo khung cắt 3x4 hợp lý ở góc trên-trái
+                    const defaultW = Math.max(120, Math.round(Math.min(img.naturalWidth * 0.22, img.naturalHeight * 0.22 * 0.75)));
+                    const defaultH = Math.round(defaultW * (4 / 3));
+                    batchCropper.box = {
+                        x: Math.round(img.naturalWidth * 0.06),
+                        y: Math.round(img.naturalHeight * 0.06),
+                        w: defaultW,
+                        h: defaultH
+                    };
+                    fitBatchCropSheet();
+                    renderBatchCropPreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            ev.target.value = '';
+        }
+
+        function fitBatchCropSheet() {
+            if (!batchCropper.imgObj) return;
+            const vp = document.getElementById('batch-crop-viewport');
+            if (!vp) return;
+            const availW = Math.max(260, vp.clientWidth - 80);
+            const availH = Math.max(260, vp.clientHeight - 80);
+            const s = Math.min(availW / batchCropper.naturalW, availH / batchCropper.naturalH, 1);
+            batchCropper.scale = Math.max(0.1, Number(s.toFixed(3)));
+            applyBatchCropStageTransform();
+        }
+
+        function adjustBatchCropZoom(delta) {
+            if (!batchCropper.imgObj) return;
+            batchCropper.scale = Math.min(2.5, Math.max(0.1, Number((batchCropper.scale + delta).toFixed(2))));
+            applyBatchCropStageTransform();
+        }
+
+        function applyBatchCropStageTransform() {
+            if (!batchCropper.imgObj) return;
+            const stage = document.getElementById('batch-crop-stage');
+            const imgEl = document.getElementById('batch-crop-img');
+            const boxEl = document.getElementById('batch-crop-box');
+            const zoomLbl = document.getElementById('batch-crop-zoom-label');
+            const sc = batchCropper.scale;
+
+            const dispW = Math.round(batchCropper.naturalW * sc);
+            const dispH = Math.round(batchCropper.naturalH * sc);
+            if (stage) { stage.style.width = dispW + 'px'; stage.style.height = dispH + 'px'; }
+            if (imgEl) { imgEl.style.width = dispW + 'px'; imgEl.style.height = dispH + 'px'; }
+            if (zoomLbl) zoomLbl.textContent = Math.round(sc * 100) + '%';
+
+            if (boxEl) {
+                boxEl.style.left = (batchCropper.box.x * sc) + 'px';
+                boxEl.style.top = (batchCropper.box.y * sc) + 'px';
+                boxEl.style.width = (batchCropper.box.w * sc) + 'px';
+                boxEl.style.height = (batchCropper.box.h * sc) + 'px';
+            }
+        }
+
+        function renderBatchCropPreview() {
+            const canvas = document.getElementById('batch-crop-preview-canvas');
+            if (!canvas || !batchCropper.imgObj) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const b = batchCropper.box;
+            ctx.drawImage(batchCropper.imgObj, b.x, b.y, b.w, b.h, 0, 0, canvas.width, canvas.height);
+        }
+
+        function getCroppedJpegDataUrl() {
+            if (!batchCropper.imgObj) return '';
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 450;
+            outCanvas.height = 600;
+            const ctx = outCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 450, 600);
+            const b = batchCropper.box;
+            ctx.drawImage(batchCropper.imgObj, b.x, b.y, b.w, b.h, 0, 0, 450, 600);
+            return outCanvas.toDataURL('image/jpeg', 0.92);
+        }
+
+        function setBatchCropSaveStatus(msg, tone = 'info') {
+            const el = document.getElementById('batch-crop-save-status');
+            if (!el) return;
+            if (!msg) { el.classList.add('hidden'); return; }
+            const cls = tone === 'error'
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : tone === 'warning'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : tone === 'success'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-blue-50 text-blue-700 border-blue-200';
+            el.className = 'rounded-lg px-2.5 py-1.5 text-[11px] font-semibold border ' + cls;
+            el.innerHTML = msg;
+            el.classList.remove('hidden');
+        }
+
+        function applyCroppedPhotoToSelectedStudent(photoUrl, reasonText, fileName) {
+            const rec = batchCropper.selectedRecord;
+            if (!rec) return;
+            if (rec.source === 'batch' && rec.ref) {
+                rec.ref.photoDataUrl = photoUrl;
+                rec.ref.matchReason = reasonText;
+            } else {
+                // Nếu chọn từ CSDL Hồ sơ, tự động thêm/cập nhật vào danh sách in đồng loạt
+                const exist = batchDriveState.students.find(s => s.msv && s.msv === rec.msv);
+                if (exist) {
+                    exist.photoDataUrl = photoUrl;
+                    exist.matchReason = reasonText;
+                } else {
+                    const mapped = (typeof mapDbStudentToCardObj === 'function')
+                        ? mapDbStudentToCardObj(rec.ref)
+                        : { hoTen: rec.hoTen, msv: rec.msv, nganh: rec.nganh, khoa: rec.khoa, truongCon: 'TRƯỜNG ĐẠI HỌC VINH', validFrom: '2026', validTo: '2030', ngaySinh: '' };
+                    batchDriveState.students.push(Object.assign(mapped, {
+                        id: 'BATCH_' + Date.now(),
+                        maAnh: rec.maAnh || rec.msv,
+                        photoUrlInSheet: '',
+                        photoDataUrl: photoUrl,
+                        matchReason: reasonText,
+                        selected: true
+                    }));
+                }
+            }
+            // Đăng ký luôn vào kho ảnh đã nạp
+            if (fileName) {
+                const idx = batchDriveState.photos.findIndex(p => p.name.toLowerCase() === fileName.toLowerCase());
+                const entry = registerPhotoEntry(fileName, photoUrl, 'cropped-drive');
+                if (idx >= 0) batchDriveState.photos[idx] = entry;
+                else batchDriveState.photos.push(entry);
+            }
+            renderBatchDriveTable();
+            renderBatchCropStudentList();
+
+            // Tự động chuyển sang người tiếp theo chưa có ảnh nếu bật
+            if (document.getElementById('batch-crop-auto-next')?.checked) {
+                const all = getBatchCropSourceList();
+                const curIdx = all.findIndex(x => x.key === batchCropper.selectedKey);
+                const nextMissing = all.slice(curIdx + 1).find(x => !x.photoDataUrl) || all.find(x => !x.photoDataUrl);
+                if (nextMissing) selectBatchCropStudent(nextMissing.key);
+            }
+        }
+
+        async function saveCroppedPhotoToLinkedDrive() {
+            if (!batchCropper.imgObj) {
+                setBatchCropSaveStatus('Vui lòng bấm <b>Đẩy tấm ảnh gốc</b> trước khi cắt và lưu.', 'warning');
+                return;
+            }
+            const fileInput = document.getElementById('batch-crop-filename-input');
+            let fileName = (fileInput?.value || '').trim();
+            if (!fileName) {
+                setBatchCropSaveStatus('Vui lòng chọn 1 tên sinh viên bên dưới hoặc nhập tên file ảnh.', 'warning');
+                return;
+            }
+            if (!/\.(jpg|jpeg|png)$/i.test(fileName)) fileName += '.jpg';
+
+            const folderId = extractDriveFolderId(batchDriveState.config.driveUrl);
+            const gasUrl = (batchDriveState.config.gasUrl || '').trim();
+            if (!folderId || !gasUrl) {
+                setBatchCropSaveStatus(
+                    'Cần dán <b>Link thư mục Google Drive</b> và <b>Link Apps Script (có hàm doPost)</b> trong mục Cấu hình kết nối Drive để lưu trực tiếp lên Drive. Bạn vẫn có thể bấm <b>Lưu máy</b> ngay.',
+                    'warning'
+                );
+                toggleBatchDriveConfigBox(true);
+                return;
+            }
+
+            const btn = document.getElementById('btn-batch-crop-save-drive');
+            if (btn) btn.disabled = true;
+            setBatchCropSaveStatus(`<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang tải <b>${escapeHtml(fileName)}</b> lên thư mục Google Drive...`, 'info');
+
+            try {
+                const dataUrl = getCroppedJpegDataUrl();
+                const base64 = dataUrl.split(',')[1];
+                const resp = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'upload',
+                        folderId: folderId,
+                        fileName: fileName,
+                        mimeType: 'image/jpeg',
+                        base64: base64
+                    })
+                });
+                if (!resp.ok) throw new Error('Apps Script không phản hồi (HTTP ' + resp.status + ').');
+                const res = await resp.json();
+                if (!res || !res.ok || !res.id) {
+                    throw new Error(res?.error || 'Apps Script chưa có hàm doPost hoặc chưa cấp quyền ghi thư mục Drive.');
+                }
+                const driveUrl = buildDriveImageUrl(res.id);
+                applyCroppedPhotoToSelectedStudent(driveUrl, `Đã lưu Drive (${fileName})`, fileName);
+                setBatchCropSaveStatus(`<i class="fa-solid fa-circle-check mr-1"></i>Đã lưu <b>${escapeHtml(fileName)}</b> lên Google Drive thành công!`, 'success');
+                showToast(`Đã lưu ảnh ${fileName} vào thư mục Google Drive!`, 'success');
+            } catch (err) {
+                setBatchCropSaveStatus(err?.message || 'Lỗi khi lưu ảnh lên Google Drive.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function downloadCroppedBatchPhoto() {
+            if (!batchCropper.imgObj) {
+                setBatchCropSaveStatus('Vui lòng bấm <b>Đẩy tấm ảnh gốc</b> trước khi cắt.', 'warning');
+                return;
+            }
+            const fileInput = document.getElementById('batch-crop-filename-input');
+            let fileName = (fileInput?.value || '').trim() || ('anh_the_' + Date.now() + '.jpg');
+            if (!/\.(jpg|jpeg|png)$/i.test(fileName)) fileName += '.jpg';
+
+            const dataUrl = getCroppedJpegDataUrl();
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            applyCroppedPhotoToSelectedStudent(dataUrl, `Cắt từ tấm (${fileName})`, fileName);
+            setBatchCropSaveStatus(`<i class="fa-solid fa-check mr-1"></i>Đã tải <b>${escapeHtml(fileName)}</b> về máy và gắn vào danh sách in!`, 'success');
+        }
+
+        // Gắn sự kiện kéo & đổi kích thước khung 3x4 (giữ đúng tỉ lệ 3:4)
+        (function initBatchCropPointerEvents() {
+            document.addEventListener('DOMContentLoaded', () => {
+                const boxEl = document.getElementById('batch-crop-box');
+                if (!boxEl) return;
+
+                boxEl.addEventListener('pointerdown', (e) => {
+                    if (!batchCropper.imgObj) return;
+                    e.preventDefault();
+                    const handle = e.target.getAttribute('data-bcrop-handle');
+                    batchCropper.dragging = {
+                        mode: handle || 'move',
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        initBox: Object.assign({}, batchCropper.box)
+                    };
+                });
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!batchCropper.dragging || !batchCropper.imgObj) return;
+                    const d = batchCropper.dragging;
+                    const sc = batchCropper.scale || 1;
+                    const dx = (e.clientX - d.startX) / sc;
+                    const dy = (e.clientY - d.startY) / sc;
+                    const maxW = batchCropper.naturalW;
+                    const maxH = batchCropper.naturalH;
+                    let { x, y, w, h } = d.initBox;
+
+                    if (d.mode === 'move') {
+                        x = Math.max(0, Math.min(maxW - w, x + dx));
+                        y = Math.max(0, Math.min(maxH - h, y + dy));
+                    } else {
+                        const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy * 0.75;
+                        if (d.mode === 'se') {
+                            w = Math.max(60, Math.min(maxW - x, (maxH - y) * 0.75, d.initBox.w + delta));
+                            h = w * (4 / 3);
+                        } else if (d.mode === 'sw') {
+                            const newW = Math.max(60, Math.min(d.initBox.x + d.initBox.w, (maxH - y) * 0.75, d.initBox.w - dx));
+                            x = d.initBox.x + (d.initBox.w - newW);
+                            w = newW;
+                            h = w * (4 / 3);
+                        } else if (d.mode === 'ne') {
+                            const newW = Math.max(60, Math.min(maxW - x, (d.initBox.y + d.initBox.h) * 0.75, d.initBox.w + dx));
+                            const newH = newW * (4 / 3);
+                            y = d.initBox.y + (d.initBox.h - newH);
+                            w = newW;
+                            h = newH;
+                        } else if (d.mode === 'nw') {
+                            const newW = Math.max(60, Math.min(d.initBox.x + d.initBox.w, (d.initBox.y + d.initBox.h) * 0.75, d.initBox.w - dx));
+                            const newH = newW * (4 / 3);
+                            x = d.initBox.x + (d.initBox.w - newW);
+                            y = d.initBox.y + (d.initBox.h - newH);
+                            w = newW;
+                            h = newH;
+                        }
+                    }
+
+                    batchCropper.box = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+                    applyBatchCropStageTransform();
+                    renderBatchCropPreview();
+                });
+
+                window.addEventListener('pointerup', () => {
+                    batchCropper.dragging = null;
+                });
+            });
+        })();
+
+
+
+        // ==================== HỖ TRỢ TAB CẮT ẢNH THẺ ĐỘC LẬP TRÊN THANH ĐIỀU HƯỚNG ====================
+        function toggleCropQuickLinkBar(force) {
+            const bar = document.getElementById('crop-quick-link-bar');
+            if (!bar) return;
+            const sh = document.getElementById('crop-link-sheet-url');
+            const dr = document.getElementById('crop-link-drive-url');
+            if (sh && !sh.value && batchDriveState.config.sheetUrl) sh.value = batchDriveState.config.sheetUrl;
+            if (dr && !dr.value && batchDriveState.config.driveUrl) dr.value = batchDriveState.config.driveUrl;
+            if (typeof force === 'boolean') bar.classList.toggle('hidden', !force);
+            else bar.classList.toggle('hidden');
+        }
+
+        async function applyCropQuickLinksAndConnect() {
+            const shVal = (document.getElementById('crop-link-sheet-url')?.value || '').trim();
+            const drVal = (document.getElementById('crop-link-drive-url')?.value || '').trim();
+            const mainSh = document.getElementById('batch-sheet-url');
+            const mainDr = document.getElementById('batch-drive-url');
+            if (mainSh && shVal) mainSh.value = shVal;
+            if (mainDr && drVal) mainDr.value = drVal;
+            saveBatchDriveConfig(true);
+            await runBatchSheetDriveConnect();
+            const srcSel = document.getElementById('batch-crop-source-select');
+            if (srcSel && batchDriveState.students.length > 0) srcSel.value = 'batch';
+            initCropTabView();
+        }
+
+        function initCropTabView() {
+            saveBatchDriveConfig(true);
+            const srcSel = document.getElementById('batch-crop-source-select');
+            if (srcSel) {
+                if (batchDriveState.students.length > 0) srcSel.value = 'batch';
+                else if (typeof sessionRows !== 'undefined' && sessionRows.some(r => r.status === 'VALID')) srcSel.value = 'session';
+                else if (typeof studentListCache !== 'undefined' && studentListCache.length > 0) srcSel.value = 'db';
+                else srcSel.value = 'chuyen';
+            }
+
+            const folderId = extractDriveFolderId(batchDriveState.config.driveUrl);
+            const hasGas = Boolean(batchDriveState.config.gasUrl);
+            const pillTxt = document.getElementById('batch-crop-drive-pill-text');
+            if (pillTxt) {
+                if (folderId && hasGas) pillTxt.textContent = `Drive đã kết nối (${folderId.slice(0, 8)}…)`;
+                else if (folderId) pillTxt.textContent = `Đã gắn thư mục Drive (cần Link Apps Script để ghi)`;
+                else pillTxt.textContent = `Chưa gắn thư mục Drive`;
+            }
+
+            renderBatchCropStudentList();
+            if (!batchCropper.selectedRecord) autoSelectFirstBatchCropStudent();
+            if (batchCropper.imgObj) {
+                setTimeout(() => { fitBatchCropSheet(); renderBatchCropPreview(); }, 60);
+            }
+        }
+
+        function sendCroppedPhotoToCardDesigner() {
+            if (!batchCropper.imgObj) {
+                setBatchCropSaveStatus('Vui lòng bấm <b>Đẩy tấm ảnh gốc</b> trước khi cắt.', 'warning');
+                return;
+            }
+            const dataUrl = getCroppedJpegDataUrl();
+            const rec = batchCropper.selectedRecord;
+            if (rec) {
+                if (rec.source === 'chuyen' && rec.ref && typeof applyChuyenStudentToDesigner === 'function') {
+                    applyChuyenStudentToDesigner(rec.ref, true);
+                } else if (rec.ref && typeof fillCardDesignerFromDbRecord === 'function' && rec.source === 'db') {
+                    fillCardDesignerFromDbRecord(rec.ref);
+                } else {
+                    const setV = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+                    setV('inp-ho-ten', rec.hoTen);
+                    setV('inp-msv', rec.msv);
+                    setV('inp-nganh', rec.nganh);
+                    setV('inp-khoa', rec.khoa);
+                }
+            }
+            state.photoDataUrl = dataUrl;
+            state.photoPosY = 50;
+            state.photoZoom = 100;
+            if (typeof updatePhotoThumb === 'function') updatePhotoThumb();
+            switchTab('design');
+            if (typeof renderCardPreview === 'function') renderCardPreview();
+            showToast(`Đã gắn ảnh 3×4${rec ? ' của ' + rec.hoTen : ''} lên khung Thiết kế thẻ!`, 'success');
+        }
+
+        // Hỗ trợ kéo thả tấm ảnh gốc trực tiếp vào vùng cắt ảnh
+        document.addEventListener('DOMContentLoaded', () => {
+            const vp = document.getElementById('batch-crop-viewport');
+            if (vp) {
+                vp.addEventListener('dragover', (e) => { e.preventDefault(); vp.classList.add('ring-2', 'ring-sky-400'); });
+                vp.addEventListener('dragleave', () => { vp.classList.remove('ring-2', 'ring-sky-400'); });
+                vp.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    vp.classList.remove('ring-2', 'ring-sky-400');
+                    const f = e.dataTransfer?.files?.[0];
+                    if (f && f.type.startsWith('image/')) {
+                        handleBatchCropSheetUpload({ target: { files: [f], value: '' } });
+                    }
+                });
+            }
+        });
+
+</script>
+
+    </body>
 </html>
