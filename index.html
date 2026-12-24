@@ -48,7 +48,7 @@
 
     <style>
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', 'Be Vietnam Pro', 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f4f7fb;
             color: #0f172a;
             -webkit-font-smoothing: antialiased;
@@ -196,7 +196,7 @@
             box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18), 0 3px 10px rgba(15, 23, 42, 0.08);
             user-select: none;
             box-sizing: border-box;
-            font-family: Arial, 'Helvetica Neue', sans-serif;
+            font-family: 'Be Vietnam Pro', 'Inter', 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
             color: #0b3c8a;
         }
         .id-card-base.with-crop-marks {
@@ -3582,7 +3582,7 @@
 <head>
 <meta charset="UTF-8">
 <title>${titleText.replace(/</g, '&lt;')}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
   :root { --card-w-mm: ${w}mm; --card-h-mm: ${h}mm; }
@@ -5025,14 +5025,14 @@
                         <img src="${VINHUNI_LOGO_SRC}" alt="VinhUni" style="width:9.4mm;height:9.4mm;border-radius:9999px;background:#ffffff;padding:0.25mm;object-fit:contain;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,0.22);">
                         <div style="flex:1;min-width:0;text-align:center;">
                             <div style="font-size:2.05mm;font-weight:700;letter-spacing:0.03em;line-height:1.15;opacity:0.95;">BỘ GIÁO DỤC VÀ ĐÀO TẠO</div>
-                            <div style="font-size:3.15mm;font-weight:900;letter-spacing:0.02em;line-height:1.18;margin-top:0.35mm;">TRƯỜNG ĐẠI HỌC VINH</div>
+                            <div style="font-size:3.15mm;font-weight:800;letter-spacing:0.02em;line-height:1.18;margin-top:0.35mm;">TRƯỜNG ĐẠI HỌC VINH</div>
                         </div>
                     </div>
 
                     <!-- Thân thẻ dọc -->
                     <div style="flex:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2.3mm 3.2mm 2.2mm;text-align:center;">
                         <!-- Tiêu đề thẻ -->
-                        <div ${editAttr('title')} style="font-size:3.35mm;font-weight:900;color:#b91c1c;letter-spacing:0.02em;line-height:1.12;${layoutTransformStyle('title')}">${titleCaoHoc}</div>
+                        <div ${editAttr('title')} style="font-size:3.35mm;font-weight:800;color:#b91c1c;letter-spacing:0.02em;line-height:1.12;${layoutTransformStyle('title')}">${titleCaoHoc}</div>
 
                         <!-- Ảnh 3×4 căn giữa -->
                         <div ${photoClick} ${dragAttr('photo')} class="${dragCls}" style="position:relative;width:${pW}mm;height:${pH}mm;border-radius:1mm;overflow:${canEdit?'visible':'hidden'};border:0.55mm solid #ffffff;box-shadow:0 2px 7px rgba(15,63,122,0.2);cursor:${canEdit?'move':(interactive?'pointer':'default')};background:#ffffff;margin-top:1.4mm;${layoutTransformStyle('photo')}">
@@ -5042,7 +5042,7 @@
 
                         <!-- Thông tin Học viên -->
                         <div style="width:100%;margin-top:1.4mm;display:flex;flex-direction:column;align-items:center;gap:0.75mm;">
-                            <div ${editAttr('hoTen')} style="font-size:3.55mm;font-weight:900;color:#0f3f7a;line-height:1.15;${layoutTransformStyle('hoTen')}">${hoTenCaoHoc}</div>
+                            <div ${editAttr('hoTen')} style="font-size:3.55mm;font-weight:800;color:#0f3f7a;line-height:1.15;${layoutTransformStyle('hoTen')}">${hoTenCaoHoc}</div>
                             <div ${editAttr('code')} style="font-size:2.35mm;font-weight:800;color:#1466a8;line-height:1.15;${layoutTransformStyle('code')}">MHV: ${mhvVal}</div>
                             <div ${editAttr('nganh')} style="font-size:2.35mm;font-weight:800;color:#1e3a8a;line-height:1.18;${layoutTransformStyle('nganh')}">CN: ${nganhCaoHoc}</div>
                             <div ${editAttr('school')} style="font-size:2.05mm;font-weight:700;color:#334155;line-height:1.15;${layoutTransformStyle('school')}">${schoolCaoHoc}</div>
@@ -5088,7 +5088,7 @@
                     <img src="${VINHUNI_LOGO_SRC}" alt="VinhUni" style="width:10.2mm;height:10.2mm;border-radius:9999px;background:#ffffff;padding:0.25mm;object-fit:contain;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,0.16);">
                     <div style="flex:1;text-align:center;padding-right:3mm;">
                         <div style="font-size:2.75mm;font-weight:800;letter-spacing:0.025em;line-height:1.15;">BỘ GIÁO DỤC VÀ ĐÀO TẠO</div>
-                        <div style="font-size:3.85mm;font-weight:900;letter-spacing:0.02em;line-height:1.15;margin-top:0.35mm;">TRƯỜNG ĐẠI HỌC VINH</div>
+                        <div style="font-size:3.85mm;font-weight:800;letter-spacing:0.02em;line-height:1.15;margin-top:0.35mm;">TRƯỜNG ĐẠI HỌC VINH</div>
                     </div>
                 </div>
                 <!-- Thân thẻ: Ảnh 3×4 + MHS/MSV bên TRÁI | Thông tin + Mã vạch mặc định bên PHẢI -->
@@ -5104,9 +5104,9 @@
                     <!-- Cột PHẢI: Tiêu đề, Trường, Họ tên, Ngành/Chuyên, Khóa & Mã vạch mặc định -->
                     <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;">
                         <div style="width:100%;">
-                            <div ${editAttr('title')} style="font-size:4.7mm;font-weight:900;color:#124899;letter-spacing:0.015em;line-height:1.06;${layoutTransformStyle('title')}">${cardTitle}</div>
+                            <div ${editAttr('title')} style="font-size:4.7mm;font-weight:800;color:#124899;letter-spacing:0.015em;line-height:1.06;${layoutTransformStyle('title')}">${cardTitle}</div>
                             <div ${editAttr('school')} style="font-size:2.7mm;font-weight:800;color:#124899;margin-top:0.65mm;line-height:1.15;${layoutTransformStyle('school')}">${schoolUpper}</div>
-                            <div ${editAttr('hoTen')} style="font-size:3.75mm;font-weight:900;color:#124899;margin-top:1.05mm;line-height:1.15;${layoutTransformStyle('hoTen')}">${hoTenUpper}</div>
+                            <div ${editAttr('hoTen')} style="font-size:3.75mm;font-weight:800;color:#124899;margin-top:1.05mm;line-height:1.15;${layoutTransformStyle('hoTen')}">${hoTenUpper}</div>
                             <div ${editAttr('nganh')} style="font-size:${isChuyen ? '2.75mm' : '2.45mm'};font-weight:800;color:#124899;margin-top:0.85mm;line-height:1.18;${layoutTransformStyle('nganh')}">${isChuyen ? nganhUpper : (nganhUpper ? 'Ngành: ' + nganhUpper : '')}</div>
                             <div ${editAttr('khoa')} style="font-size:2.45mm;font-weight:700;color:#124899;margin-top:0.75mm;line-height:1.15;${layoutTransformStyle('khoa')}">Khóa: ${khoaVal}</div>
                         </div>
